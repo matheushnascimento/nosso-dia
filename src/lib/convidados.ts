@@ -14,6 +14,20 @@ export const CONFIRMACOES = {
 } as const;
 export type Confirmacao = keyof typeof CONFIRMACOES;
 
+/** Papéis na cerimônia. As chaves batem com o check de `pessoa_papeis.papel`. */
+export const PAPEIS = {
+  padrinho: { rotulo: "Padrinho", plural: "Padrinhos" },
+  madrinha: { rotulo: "Madrinha", plural: "Madrinhas" },
+  daminha: { rotulo: "Daminha", plural: "Daminhas" },
+  pajem: { rotulo: "Pajem", plural: "Pajens" },
+  testemunha: { rotulo: "Testemunha do civil", plural: "Testemunhas do civil" },
+} as const;
+export type Papel = keyof typeof PAPEIS;
+
+export function ehPapel(v: string): v is Papel {
+  return Object.hasOwn(PAPEIS, v);
+}
+
 export const LADOS = ["a", "b", "ambos"] as const;
 export type Lado = (typeof LADOS)[number];
 
@@ -43,6 +57,7 @@ export type Pessoa = {
   email: string | null;
   restricaoAlimentar: string | null;
   observacao: string | null;
+  papeis: Papel[];
 };
 
 export type ConviteFamilia = {
@@ -133,14 +148,14 @@ export function contar(convites: ConviteFamilia[]): Contagem {
   return c;
 }
 
-export type Filtro = { lado?: Lado; grupo?: string; faixa?: Faixa; confirmacao?: Confirmacao; busca?: string };
+export type Filtro = { lado?: Lado; grupo?: string; faixa?: Faixa; confirmacao?: Confirmacao; papel?: Papel; busca?: string };
 
 export function temFiltro(f: Filtro): boolean {
-  return Boolean(f.lado || f.grupo || f.faixa || f.confirmacao || f.busca);
+  return Boolean(f.lado || f.grupo || f.faixa || f.confirmacao || f.papel || f.busca);
 }
 
 /**
- * Lado e grupo filtram o convite; faixa, confirmação e busca filtram as pessoas.
+ * Lado e grupo filtram o convite; faixa, confirmação, papel e busca filtram as pessoas.
  * A busca acha pelo nome da pessoa ou do convite (sem acento). Convite sem ninguém visível sai da lista.
  */
 export function filtrar(convites: ConviteFamilia[], f: Filtro): ConviteFamilia[] {
@@ -155,6 +170,7 @@ export function filtrar(convites: ConviteFamilia[], f: Filtro): ConviteFamilia[]
       (p) =>
         (!f.faixa || p.faixa === f.faixa) &&
         (!f.confirmacao || p.confirmacao === f.confirmacao) &&
+        (!f.papel || p.papeis.includes(f.papel)) &&
         (!busca || conviteBate || normalizarNome(p.nome).includes(busca)),
     );
     if (pessoas.length) resultado.push({ ...c, pessoas });

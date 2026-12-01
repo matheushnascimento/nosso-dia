@@ -1,6 +1,6 @@
 import "server-only";
 import { consultar, type ContextoComEvento } from "@/lib/dal";
-import type { ConviteFamilia, Pessoa } from "@/lib/convidados";
+import { ehPapel, PAPEIS, type ConviteFamilia, type Papel, type Pessoa } from "@/lib/convidados";
 
 const COLUNAS_PESSOA = [
   "id", "convite_id", "nome", "faixa", "idade", "confirmacao",
@@ -20,7 +20,17 @@ type LinhaPessoa = {
   observacao: string | null;
 };
 
-function paraPessoa(l: LinhaPessoa): Pessoa {
+const ORDEM_PAPEL = Object.keys(PAPEIS);
+
+/** Papéis por pessoa, na ordem de PAPEIS. */
+function agruparPapeis(linhas: { pessoa_id: string; papel: string }[]): Map<string, Papel[]> {
+  const mapa = new Map<string, Papel[]>();
+  for (const l of linhas) if (ehPapel(l.papel)) mapa.set(l.pessoa_id, [...(mapa.get(l.pessoa_id) ?? []), l.papel]);
+  for (const lista of mapa.values()) lista.sort((a, b) => ORDEM_PAPEL.indexOf(a) - ORDEM_PAPEL.indexOf(b));
+  return mapa;
+}
+
+function paraPessoa(l: LinhaPessoa, papeis: Map<string, Papel[]>): Pessoa {
   return {
     id: l.id,
     conviteId: l.convite_id,
@@ -32,12 +42,13 @@ function paraPessoa(l: LinhaPessoa): Pessoa {
     email: l.email,
     restricaoAlimentar: l.restricao_alimentar,
     observacao: l.observacao,
+    papeis: papeis.get(l.id) ?? [],
   };
 }
 
 /** Convites em ordem alfabética, cada um com as pessoas na ordem de cadastro. */
 export async function listarConvites(ctx: ContextoComEvento): Promise<ConviteFamilia[]> {
-  const { convites, pessoas } = await consultar(ctx, async (trx) => ({
+  const { convites, pessoas, papeis } = await consultar(ctx, async (trx) => ({
     convites: await trx
       .selectFrom("convites_familia")
       .select(["id", "nome", "lado", "grupo"])
@@ -50,9 +61,11 @@ export async function listarConvites(ctx: ContextoComEvento): Promise<ConviteFam
       .orderBy("ordem")
       .orderBy("criado_em")
       .execute(),
+    papeis: await trx.selectFrom("pessoa_papeis").select(["pessoa_id", "papel"]).where("evento_id", "=", ctx.evento.id).execute(),
   }));
+  const mapaPapeis = agruparPapeis(papeis);
   const porConvite = new Map<string, Pessoa[]>();
-  for (const p of pessoas) porConvite.set(p.convite_id, [...(porConvite.get(p.convite_id) ?? []), paraPessoa(p)]);
+  for (const p of pessoas) porConvite.set(p.convite_id, [...(porConvite.get(p.convite_id) ?? []), paraPessoa(p, mapaPapeis)]);
   return convites
     .map((c) => ({ ...c, pessoas: porConvite.get(c.id) ?? [] }))
     .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
@@ -61,7 +74,7 @@ export async function listarConvites(ctx: ContextoComEvento): Promise<ConviteFam
 /** null se não existe ou não é do casamento (o RLS também esconde). */
 export async function obterConvite(ctx: ContextoComEvento, id: string): Promise<ConviteFamilia | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
-  const { convite, pessoas } = await consultar(ctx, async (trx) => ({
+  const { convite, pessoas, papeis } = await consultar(ctx, async (trx) => ({
     convite: await trx
       .selectFrom("convites_familia")
       .select(["id", "nome", "lado", "grupo"])
@@ -76,6 +89,14 @@ export async function obterConvite(ctx: ContextoComEvento, id: string): Promise<
       .orderBy("ordem")
       .orderBy("criado_em")
       .execute(),
+    papeis: await trx
+      .selectFrom("pessoa_papeis")
+      .innerJoin("pessoas", "pessoas.id", "pessoa_papeis.pessoa_id")
+      .select(["pessoa_papeis.pessoa_id", "pessoa_papeis.papel"])
+      .where("pessoas.convite_id", "=", id)
+      .where("pessoa_papeis.evento_id", "=", ctx.evento.id)
+      .execute(),
   }));
-  return convite ? { ...convite, pessoas: pessoas.map(paraPessoa) } : null;
+  const mapaPapeis = agruparPapeis(papeis);
+  return convite ? { ...convite, pessoas: pessoas.map((p) => paraPessoa(p, mapaPapeis)) } : null;
 }

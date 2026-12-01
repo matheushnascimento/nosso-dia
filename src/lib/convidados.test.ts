@@ -16,7 +16,7 @@ import {
 function pessoa(nome: string, extra: Partial<Pessoa> = {}): Pessoa {
   return {
     id: nome, conviteId: "c", nome, faixa: "adulto", idade: null, confirmacao: "pendente",
-    telefone: null, email: null, restricaoAlimentar: null, observacao: null, ...extra,
+    telefone: null, email: null, restricaoAlimentar: null, observacao: null, papeis: [], ...extra,
   };
 }
 
@@ -24,7 +24,7 @@ const lista: ConviteFamilia[] = [
   {
     id: "1", nome: "Família Conceição", lado: "a", grupo: "Família",
     pessoas: [
-      pessoa("José Conceição", { confirmacao: "confirmado", restricaoAlimentar: "sem glúten" }),
+      pessoa("José Conceição", { confirmacao: "confirmado", restricaoAlimentar: "sem glúten", papeis: ["padrinho", "testemunha"] }),
       pessoa("Lia Conceição", { faixa: "crianca", confirmacao: "confirmado" }),
       pessoa("Téo Conceição", { faixa: "bebe" }),
     ],
@@ -85,4 +85,9 @@ test("grupos: sugestões sem repetir os já usados; em uso em ordem alfabética"
   assert.equal(sugestoes.filter((g) => normalizarNome(g) === "trabalho").length, 1);
   assert.equal(sugestoes[0], "Família");
   assert.deepEqual(gruposEmUso(lista), ["Família", "trabalho"]);
+});
+
+test("filtrar por papel olha as pessoas", () => {
+  assert.deepEqual(filtrar(lista, { papel: "testemunha" }).flatMap((c) => c.pessoas.map((p) => p.nome)), ["José Conceição"]);
+  assert.deepEqual(filtrar(lista, { papel: "daminha" }), []);
 });

@@ -36,7 +36,7 @@ select pg_temp.ok('catálogo: 4 formatos, 3 períodos, 3 ambientes, 5 estilos',
   = array['ambiente=3', 'estilo=5', 'formato=4', 'periodo=3']);
 select pg_temp.ok('pacotes por tag: ao_ar_livre (5), noite (2), destination (4); nenhum automático',
   (select array_agg(p.codigo || '=' || (select count(*) from tarefa_modelos m where m.pacote = p.codigo) order by p.codigo)
-     from pacotes p where p.tag is not null) = array['ao_ar_livre=5', 'destination=4', 'noite=2']);
+     from pacotes p where p.tag is not null and p.tag not in (select codigo from tags where automatica)) = array['ao_ar_livre=5', 'destination=4', 'noite=2']);
 select pg_temp.ok('nenhum casamento recebeu os pacotes por tag sem responder',
   not exists (select 1 from evento_pacotes where pacote in ('ao_ar_livre', 'noite', 'destination')));
 

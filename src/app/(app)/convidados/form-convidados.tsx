@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { BotaoEnviar } from "@/components/botao-enviar";
 import { AreaTexto, Aviso, Botao, Campo, Entrada, Selecao } from "@/components/ui";
-import { CONFIRMACOES, FAIXAS, LADOS, type ConviteFamilia, type Lado, type Pessoa } from "@/lib/convidados";
+import { CONFIRMACOES, FAIXAS, LADOS, PAPEIS, type ConviteFamilia, type Lado, type Pessoa } from "@/lib/convidados";
 import { ESTADO_INICIAL } from "@/lib/erros";
 import { adicionarPessoa, criarConvite, excluirConvite, excluirPessoa, salvarConvite, salvarPessoa } from "./actions";
 
@@ -146,6 +146,18 @@ export function FormPessoa({ pessoa, sozinha }: { pessoa: Pessoa; sozinha: boole
             <Entrada name="email" type="email" maxLength={254} defaultValue={pessoa.email ?? ""} />
           </Campo>
         </div>
+        <fieldset className="flex flex-col gap-1.5 text-sm">
+          <legend className="mb-1.5 font-medium">Papel na cerimônia</legend>
+          <div className="flex flex-wrap gap-x-4 gap-y-2">
+            {Object.entries(PAPEIS).map(([v, { rotulo }]) => (
+              <label key={v} className="flex items-center gap-2">
+                <input type="checkbox" name="papeis" value={v} defaultChecked={pessoa.papeis.includes(v as keyof typeof PAPEIS)} className="size-4 accent-tinta" />
+                {rotulo}
+              </label>
+            ))}
+          </div>
+          <span className="text-xs text-tinta-suave">Padrinhos, daminhas e pajens trazem tarefas próprias para o checklist.</span>
+        </fieldset>
         <Campo rotulo="Restrição alimentar (opcional)" dica="Alergias, vegetariano, sem glúten… vai para o buffet.">
           <Entrada name="restricao_alimentar" maxLength={500} defaultValue={pessoa.restricaoAlimentar ?? ""} />
         </Campo>

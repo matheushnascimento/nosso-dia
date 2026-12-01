@@ -8,6 +8,7 @@ import {
   ehConfirmacao,
   ehFaixa,
   ehLado,
+  ehPapel,
   lerNomes,
   nomeDoConvite,
   type Confirmacao,
@@ -204,10 +205,12 @@ export async function salvarPessoa(_: EstadoForm, fd: FormData): Promise<EstadoF
     if (v && typeof v === "object") return { erro: "Algum campo passou do tamanho máximo." };
   }
   if (typeof email === "string" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { erro: "Esse e-mail não parece válido." };
+  const papeis = [...new Set(fd.getAll("papeis").map(String))];
+  if (!papeis.every(ehPapel)) return { erro: "Escolha papéis da lista." };
 
   try {
-    const r = await consultar(ctx, (trx) =>
-      trx
+    const r = await consultar(ctx, async (trx) => {
+      const r = await trx
         .updateTable("pessoas")
         .set({
           nome,
@@ -221,8 +224,21 @@ export async function salvarPessoa(_: EstadoForm, fd: FormData): Promise<EstadoF
         })
         .where("id", "=", id)
         .where("evento_id", "=", ctx.evento.id)
-        .executeTakeFirst(),
-    );
+        .executeTakeFirst();
+      if (!r.numUpdatedRows) return r;
+      // papéis: troca o conjunto (o banco liga e desliga os checklists de cada papel)
+      let apagar = trx.deleteFrom("pessoa_papeis").where("pessoa_id", "=", id).where("evento_id", "=", ctx.evento.id);
+      if (papeis.length) apagar = apagar.where("papel", "not in", papeis);
+      await apagar.execute();
+      if (papeis.length) {
+        await trx
+          .insertInto("pessoa_papeis")
+          .values(papeis.map((papel) => ({ pessoa_id: id, evento_id: ctx.evento.id, papel })))
+          .onConflict((oc) => oc.columns(["pessoa_id", "papel"]).doNothing())
+          .execute();
+      }
+      return r;
+    });
     if (!r.numUpdatedRows) return { erro: "Convidado não encontrado." };
   } catch (e) {
     return { erro: mensagemDeErro(e, "Não foi possível salvar.") };

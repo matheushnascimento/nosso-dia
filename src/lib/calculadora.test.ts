@@ -8,7 +8,7 @@ function convite(...pessoas: [Faixa, Confirmacao][]): ConviteFamilia {
     id: "c", nome: "c", lado: "ambos", grupo: null,
     pessoas: pessoas.map(([faixa, confirmacao], i) => ({
       id: String(i), conviteId: "c", nome: String(i), faixa, idade: null, confirmacao,
-      telefone: null, email: null, restricaoAlimentar: null, observacao: null,
+      telefone: null, email: null, restricaoAlimentar: null, observacao: null, papeis: [],
     })),
   };
 }
