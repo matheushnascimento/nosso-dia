@@ -104,6 +104,8 @@ src/
     campos-fornecedor/ campos próprios de cada categoria (um módulo por categoria), validação e resumo
     convidados.ts      faixas, confirmações, lados, contagem e filtros da lista (puro, com testes)
     convidados-dados.ts convites e pessoas do casal
+    calculadora.ts     quantidades a partir da lista (mesas, bebidas, bolo, garçons…) e parâmetros (puro, com testes)
+    calculadora-dados.ts parâmetros do casal + lista → quantidades
     importar-convidados.ts leitura de CSV, colunas, validação, repetidos e agrupamento (puro, com testes)
     musica.ts          momentos da setlist
     musica-dados.ts    setlist do casal por momento
@@ -129,7 +131,8 @@ src/
     (app)/configuracoes/ T6 · dados do casamento com prévia da mudança de data, convite, perfil
     (app)/votos/       votos de cada um: editor privado, salvamento automático, impressão
     (app)/convidados/  lista por convite, cadastro rápido, filtros, confirmação em lote, edição de cada pessoa;
-                       importar/ traz uma planilha (CSV ou colada) com prévia antes de gravar
+                       importar/ traz uma planilha (CSV ou colada) com prévia antes de gravar;
+                       calculadora/ quantidades estimadas e ajustes (também na página dos fornecedores de espaço, buffet e bebidas)
     (app)/musica/      setlist por momento: adicionar, reordenar, imprimir para o DJ ou a banda
     (app)/estilo/      questionário de estilo e formato (tags que ativam checklists) e referências
     (app)/orcamento/   total, distribuição por categoria, prioridades e alertas de estouro
@@ -168,6 +171,8 @@ src/
 - **Importação em duas passadas.** A planilha é lida no navegador para a prévia e lida de novo no servidor ao
   importar, a partir do texto: o servidor refaz a validação e os repetidos contra a lista atual e não confia na
   prévia. Nada fica guardado entre as etapas.
+- **Calculadora sem nada gravado além dos ajustes.** As quantidades são sempre calculadas da lista atual
+  (`src/lib/calculadora.ts`); `calculadora_parametros` guarda só o que o casal mudou, e sem linha valem os padrões.
 - **Migrations são imutáveis depois de aplicadas.** Para mudar algo, crie uma migration nova; o `db:migrate`
   recusa rodar se uma já aplicada foi editada.
 - **Tipos gerados do banco** (`npm run db:types`): datas como `"YYYY-MM-DD"`, timestamps como texto ISO e

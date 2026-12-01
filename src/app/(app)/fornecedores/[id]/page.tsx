@@ -4,7 +4,11 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Aviso, Cartao, Esqueleto, Selo, Titulo, cx } from "@/components/ui";
 import { detalhesParaForm, resumoDetalhes } from "@/lib/campos-fornecedor";
+import { Quantidades } from "@/components/quantidades";
+import { GRUPO_POR_CATEGORIA, type GrupoItens } from "@/lib/calculadora";
+import { carregarCalculo } from "@/lib/calculadora-dados";
 import { requireEvento } from "@/lib/dal";
+import { pluralizar } from "@/lib/formato";
 import { dataCurta, hojeSP } from "@/lib/datas";
 import { obterFornecedor, type Fornecedor } from "@/lib/fornecedores";
 import { CATEGORIAS_FORNECEDOR, STATUS_FORNECEDOR } from "@/lib/rotulos";
@@ -81,6 +85,11 @@ async function Conteudo({
           <Suspense fallback={<Esqueleto className="h-48" />}>
             <TarefasDaCategoria categoria={f.categoria} />
           </Suspense>
+          {GRUPO_POR_CATEGORIA[f.categoria] && (
+            <Suspense fallback={<Esqueleto className="h-48" />}>
+              <QuantidadesDaCategoria grupo={GRUPO_POR_CATEGORIA[f.categoria]!} />
+            </Suspense>
+          )}
           <ExcluirFornecedor id={f.id} nome={f.nome} />
         </aside>
       </div>
@@ -125,6 +134,31 @@ function ResumoDetalhes({ f }: { f: Fornecedor }) {
         </div>
       ))}
     </dl>
+  );
+}
+
+/** Quantidades da calculadora que interessam a este fornecedor (espaço, buffet ou bebidas). */
+async function QuantidadesDaCategoria({ grupo }: { grupo: GrupoItens }) {
+  const ctx = await requireEvento();
+  const { base, resultado } = await carregarCalculo(ctx);
+  return (
+    <Cartao>
+      <p className="font-serif text-xl">Quantidades estimadas</p>
+      {base.pessoas === 0 ? (
+        <p className="mt-2 text-sm text-tinta-suave">Cadastrem os convidados para ver as quantidades.</p>
+      ) : (
+        <>
+          <p className="mt-1 text-sm text-tinta-suave">Para {pluralizar(base.pessoas, "convidado", "convidados")}, pela lista.</p>
+          <Quantidades grupo={grupo} resultado={resultado} />
+        </>
+      )}
+      <Link
+        href="/convidados/calculadora"
+        className="mt-3 inline-block text-sm text-tinta-suave underline-offset-4 hover:text-tinta hover:underline"
+      >
+        Ajustar na calculadora
+      </Link>
+    </Cartao>
   );
 }
 
