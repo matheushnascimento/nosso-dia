@@ -35,6 +35,18 @@ export type StatusFornecedor = "contratado" | "descartado" | "orcamento_pedido" 
 
 export type StatusTarefa = "concluida" | "pendente";
 
+export interface CalculadoraParametros {
+  atualizado_em: Generated<string>;
+  bebem_alcool_pct: Generated<number>;
+  convidados_por_garcom: Generated<number>;
+  doces_por_pessoa: Generated<number>;
+  evento_id: string;
+  horas_festa: Generated<number>;
+  pendentes_pct: Generated<number>;
+  perfil_bebida: Generated<string>;
+  pessoas_por_mesa: Generated<number>;
+}
+
 export interface ConvitesFamilia {
   atualizado_em: Generated<string>;
   criado_em: Generated<string>;
@@ -286,6 +298,7 @@ export interface Votos {
 }
 
 export interface DB {
+  calculadora_parametros: CalculadoraParametros;
   convites_familia: ConvitesFamilia;
   convites_parceiro: ConvitesParceiro;
   evento_pacotes: EventoPacotes;

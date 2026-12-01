@@ -166,6 +166,13 @@ function Contadores({ total, estimados }: { total: ReturnType<typeof contar>; es
           </Link>
         </p>
       )}
+      {total.pessoas > 0 && (
+        <p className="mt-2 text-sm">
+          <Link href="/convidados/calculadora" className="text-tinta-suave underline-offset-4 hover:text-tinta hover:underline">
+            Calculadora: mesas, bebidas, bolo e doces para essa lista →
+          </Link>
+        </p>
+      )}
       {total.comRestricao > 0 && (
         <p className="mt-2 text-sm text-tinta-suave">
           {pluralizar(total.comRestricao, "pessoa com restrição alimentar", "pessoas com restrição alimentar")}.
