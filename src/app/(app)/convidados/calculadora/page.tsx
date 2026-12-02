@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Quantidades } from "@/components/quantidades";
 import { Cartao, Esqueleto, Titulo } from "@/components/ui";
-import { PERFIS_BEBIDA } from "@/lib/calculadora";
+import { LEMBRANCINHA_POR, PERFIS_BEBIDA } from "@/lib/calculadora";
 import { carregarCalculo } from "@/lib/calculadora-dados";
 import { requireEvento } from "@/lib/dal";
 import { pluralizar } from "@/lib/formato";
@@ -71,6 +71,15 @@ async function Conteudo() {
         <Cartao>
           <h2 className="font-serif text-xl">Buffet, bolo e doces</h2>
           <Quantidades grupo="buffet" resultado={resultado} />
+        </Cartao>
+        <Cartao>
+          <h2 className="font-serif text-xl">Lembrancinhas</h2>
+          <Quantidades grupo="lembrancinhas" resultado={resultado} />
+          <p className="mt-2 text-xs text-tinta-suave">
+            {LEMBRANCINHA_POR[parametros.lembrancinhaPor].rotulo}
+            {parametros.lembrancinhaPor === "convite" && ` · ${pluralizar(base.convites, "convite", "convites")} na conta`}, com{" "}
+            {parametros.lembrancinhaMargemPct}% de margem.
+          </p>
         </Cartao>
       </div>
       <aside>

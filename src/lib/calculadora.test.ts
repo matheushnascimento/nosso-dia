@@ -14,7 +14,7 @@ function convite(...pessoas: [Faixa, Confirmacao][]): ConviteFamilia {
 }
 
 const b = (adultos: number, criancas = 0, bebes = 0): Base => ({
-  adultos, criancas, bebes, pessoas: adultos + criancas, confirmados: 0, pendentesConsiderados: 0,
+  adultos, criancas, bebes, pessoas: adultos + criancas, confirmados: 0, pendentesConsiderados: 0, convites: 0,
 });
 
 test("base: confirmados inteiros, parte dos pendentes (para cima, por faixa), quem não vai fica fora", () => {
@@ -23,8 +23,8 @@ test("base: confirmados inteiros, parte dos pendentes (para cima, por faixa), qu
     convite(["adulto", "pendente"], ["adulto", "pendente"], ["adulto", "pendente"], ["bebe", "pendente"]),
     convite(["adulto", "recusado"], ["crianca", "recusado"]),
   ];
-  assert.deepEqual(base(lista, 80), { adultos: 5, criancas: 1, bebes: 1, pessoas: 6, confirmados: 3, pendentesConsiderados: 4 });
-  assert.deepEqual(base(lista, 0), { adultos: 2, criancas: 1, bebes: 0, pessoas: 3, confirmados: 3, pendentesConsiderados: 0 });
+  assert.deepEqual(base(lista, 80), { adultos: 5, criancas: 1, bebes: 1, pessoas: 6, confirmados: 3, pendentesConsiderados: 4, convites: 2 });
+  assert.deepEqual(base(lista, 0), { adultos: 2, criancas: 1, bebes: 0, pessoas: 3, confirmados: 3, pendentesConsiderados: 0, convites: 1 });
   assert.equal(base(lista, 100).adultos, 5);
 });
 
@@ -65,4 +65,21 @@ test("horas e perfil escalam a bebida; arredonda sempre para cima", () => {
 test("formatarQuantidade em pt-BR", () => {
   assert.equal(formatarQuantidade(1.5, "kg"), "1,5 kg");
   assert.equal(formatarQuantidade(1200, ""), "1.200");
+});
+
+test("lembrancinhas: por pessoa ou por convite, com margem, arredondando para cima", () => {
+  assert.equal(calcular({ ...b(90, 10), convites: 40 }, PADRAO).lembrancinhas, 105); // 100 × 1,05
+  assert.equal(calcular({ ...b(90, 10), convites: 40 }, { ...PADRAO, lembrancinhaPor: "convite", lembrancinhaMargemPct: 10 }).lembrancinhas, 44);
+  assert.equal(calcular({ ...b(7), convites: 3 }, { ...PADRAO, lembrancinhaMargemPct: 0 }).lembrancinhas, 7);
+  assert.equal(calcular(b(0), PADRAO).lembrancinhas, 0);
+});
+
+test("convites na conta: com algum confirmado inteiros; só pendentes pela porcentagem; todos recusados fora", () => {
+  const lista = [
+    convite(["adulto", "confirmado"], ["adulto", "recusado"]),
+    convite(["adulto", "pendente"]), convite(["adulto", "pendente"]), convite(["adulto", "pendente"]),
+    convite(["adulto", "recusado"]),
+  ];
+  assert.equal(base(lista, 50).convites, 3); // 1 + ceil(3 × 0,5)
+  assert.equal(base(lista, 0).convites, 1);
 });

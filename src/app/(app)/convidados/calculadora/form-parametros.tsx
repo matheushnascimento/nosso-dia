@@ -3,17 +3,18 @@
 import { useActionState } from "react";
 import { BotaoEnviar } from "@/components/botao-enviar";
 import { Aviso, Campo, Entrada, Selecao } from "@/components/ui";
-import { LIMITES, PADRAO, PERFIS_BEBIDA, type Parametros } from "@/lib/calculadora";
+import { LEMBRANCINHA_POR, LIMITES, PADRAO, PERFIS_BEBIDA, type Parametros } from "@/lib/calculadora";
 import { ESTADO_INICIAL } from "@/lib/erros";
 import { restaurarPadrao, salvarParametros } from "./actions";
 
-const CAMPOS: { campo: Exclude<keyof Parametros, "perfilBebida">; rotulo: string; sufixo?: string; dica?: string }[] = [
+const CAMPOS: { campo: Exclude<keyof Parametros, "perfilBebida" | "lembrancinhaPor">; rotulo: string; sufixo?: string; dica?: string }[] = [
   { campo: "pendentesPct", rotulo: "Pendentes que vão", sufixo: "%", dica: "Quanto dos que ainda não responderam entra na conta." },
   { campo: "pessoasPorMesa", rotulo: "Pessoas por mesa" },
   { campo: "horasFesta", rotulo: "Horas de festa" },
   { campo: "bebemAlcoolPct", rotulo: "Adultos que bebem álcool", sufixo: "%" },
   { campo: "docesPorPessoa", rotulo: "Doces por convidado" },
   { campo: "convidadosPorGarcom", rotulo: "Convidados por garçom" },
+  { campo: "lembrancinhaMargemPct", rotulo: "Margem das lembrancinhas", sufixo: "%" },
 ];
 
 export function FormParametros({ parametros, personalizados }: { parametros: Parametros; personalizados: boolean }) {
@@ -37,6 +38,15 @@ export function FormParametros({ parametros, personalizados }: { parametros: Par
               />
             </Campo>
           ))}
+          <Campo rotulo="Lembrancinhas" className="col-span-2">
+            <Selecao name="lembrancinhaPor" defaultValue={parametros.lembrancinhaPor}>
+              {Object.entries(LEMBRANCINHA_POR).map(([v, { rotulo }]) => (
+                <option key={v} value={v}>
+                  {rotulo}
+                </option>
+              ))}
+            </Selecao>
+          </Campo>
           <Campo rotulo="Perfil de bebida" className="col-span-2" dica="Leve: almoço ou família. Animado: festa longa, pista cheia.">
             <Selecao name="perfilBebida" defaultValue={parametros.perfilBebida}>
               {Object.entries(PERFIS_BEBIDA).map(([v, { rotulo }]) => (

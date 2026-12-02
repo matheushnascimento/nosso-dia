@@ -1,7 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { LIMITES, ehPerfilBebida } from "@/lib/calculadora";
+import { LIMITES, ehLembrancinhaPor, ehPerfilBebida } from "@/lib/calculadora";
 import { consultar, requireEvento } from "@/lib/dal";
 import { mensagemDeErro, type EstadoForm } from "@/lib/erros";
 import { parseInteiro, texto } from "@/lib/formato";
@@ -13,6 +13,7 @@ const COLUNA = {
   bebemAlcoolPct: "bebem_alcool_pct",
   docesPorPessoa: "doces_por_pessoa",
   convidadosPorGarcom: "convidados_por_garcom",
+  lembrancinhaMargemPct: "lembrancinha_margem_pct",
 } as const;
 
 const NOMES: Record<keyof typeof COLUNA, string> = {
@@ -22,6 +23,7 @@ const NOMES: Record<keyof typeof COLUNA, string> = {
   bebemAlcoolPct: "Adultos que bebem álcool",
   docesPorPessoa: "Doces por convidado",
   convidadosPorGarcom: "Convidados por garçom",
+  lembrancinhaMargemPct: "Margem das lembrancinhas",
 };
 
 export async function salvarParametros(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
@@ -38,6 +40,9 @@ export async function salvarParametros(_: EstadoForm, fd: FormData): Promise<Est
   const perfil = texto(fd, "perfilBebida");
   if (!ehPerfilBebida(perfil)) return { erro: "Escolha o perfil de bebida." };
   valores.perfil_bebida = perfil;
+  const lembrancinhaPor = texto(fd, "lembrancinhaPor");
+  if (!ehLembrancinhaPor(lembrancinhaPor)) return { erro: "Escolha como contar as lembrancinhas." };
+  valores.lembrancinha_por = lembrancinhaPor;
 
   try {
     await consultar(ctx, (trx) =>
