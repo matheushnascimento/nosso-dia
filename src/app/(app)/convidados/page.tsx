@@ -6,10 +6,12 @@ import {
   CONFIRMACOES,
   FAIXAS,
   LADOS,
+  PAPEIS,
   contar,
   ehConfirmacao,
   ehFaixa,
   ehLado,
+  ehPapel,
   filtrar,
   gruposEmUso,
   gruposParaSugerir,
@@ -59,7 +61,9 @@ function lerFiltro(sp: Record<string, string | string[] | undefined>): Filtro {
   const lado = primeiro(sp.lado);
   const faixa = primeiro(sp.faixa);
   const confirmacao = primeiro(sp.confirmacao);
+  const papel = primeiro(sp.papel);
   return {
+    papel: ehPapel(papel) ? papel : undefined,
     lado: ehLado(lado) ? lado : undefined,
     faixa: ehFaixa(faixa) ? faixa : undefined,
     confirmacao: ehConfirmacao(confirmacao) ? confirmacao : undefined,
@@ -220,6 +224,14 @@ function Filtros({ filtro, lados, grupos }: { filtro: Filtro; lados: Record<Lado
           </option>
         ))}
       </Selecao>
+      <Selecao name="papel" defaultValue={filtro.papel ?? ""} aria-label="Papel">
+        <option value="">Papel</option>
+        {Object.entries(PAPEIS).map(([v, { plural }]) => (
+          <option key={v} value={v}>
+            {plural}
+          </option>
+        ))}
+      </Selecao>
       <div className="col-span-2 flex items-center gap-2 sm:col-span-1">
         <button className="rounded-full border border-linha bg-cartao px-4 py-2.5 text-sm hover:border-tinta/40">Filtrar</button>
         {temFiltro(filtro) && (
@@ -263,12 +275,17 @@ function CartaoConvite({ convite, lados }: { convite: ConviteFamilia; lados: Rec
 function LinhaPessoa({ p }: { p: Pessoa }) {
   return (
     <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2.5">
-      <label className="flex min-w-0 items-center gap-3">
+      <label className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
         <input type="checkbox" name="ids" value={p.id} className="size-4 shrink-0 accent-tinta" />
         <span className={cx("min-w-0 font-medium", p.confirmacao === "recusado" && "text-tinta-suave line-through")}>
           {p.nome}
         </span>
         {p.faixa !== "adulto" && <Selo>{FAIXAS[p.faixa].curto}</Selo>}
+        {p.papeis.map((papel) => (
+          <Selo key={papel} tom="salvia">
+            {PAPEIS[papel].rotulo.toLowerCase()}
+          </Selo>
+        ))}
         {p.restricaoAlimentar && (
           <Selo tom="rose" title={p.restricaoAlimentar}>
             restrição

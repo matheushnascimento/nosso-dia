@@ -171,6 +171,10 @@ src/
 - **Importação em duas passadas.** A planilha é lida no navegador para a prévia e lida de novo no servidor ao
   importar, a partir do texto: o servidor refaz a validação e os repetidos contra a lista atual e não confia na
   prévia. Nada fica guardado entre as etapas.
+- **Papéis ligam checklists sozinhos.** Marcar alguém como padrinho, madrinha, daminha ou pajem (`pessoa_papeis`)
+  liga uma tag automática (`tags.automatica`) por trigger, e a tag traz o pacote do papel; tirar o último desliga e
+  remove só as tarefas pendentes que ninguém mexeu. O questionário de estilo (`definir_tags`) não recebe nem apaga
+  tags automáticas.
 - **Calculadora sem nada gravado além dos ajustes.** As quantidades são sempre calculadas da lista atual
   (`src/lib/calculadora.ts`); `calculadora_parametros` guarda só o que o casal mudou, e sem linha valem os padrões.
 - **Migrations são imutáveis depois de aplicadas.** Para mudar algo, crie uma migration nova; o `db:migrate`

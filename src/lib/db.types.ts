@@ -169,6 +169,13 @@ export interface Perfis {
   nome: Generated<string>;
 }
 
+export interface PessoaPapeis {
+  criado_em: Generated<string>;
+  evento_id: string;
+  papel: string;
+  pessoa_id: string;
+}
+
 export interface Pessoas {
   atualizado_em: Generated<string>;
   confirmacao: Generated<ConfirmacaoPresenca>;
@@ -198,6 +205,7 @@ export interface Referencias {
 
 export interface Tags {
   ativo: Generated<boolean>;
+  automatica: Generated<boolean>;
   codigo: string;
   descricao: string | null;
   grupo: string | null;
@@ -310,6 +318,7 @@ export interface DB {
   orcamento_categorias: OrcamentoCategorias;
   pacotes: Pacotes;
   perfis: Perfis;
+  pessoa_papeis: PessoaPapeis;
   pessoas: Pessoas;
   referencias: Referencias;
   tags: Tags;
