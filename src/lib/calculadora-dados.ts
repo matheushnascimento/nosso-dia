@@ -1,5 +1,5 @@
 import "server-only";
-import { PADRAO, base, calcular, ehLembrancinhaPor, ehPerfilBebida, type Base, type Parametros, type Resultado } from "@/lib/calculadora";
+import { PADRAO, base, calcular, extras, ehLembrancinhaPor, ehPerfilBebida, type Base, type Extras, type Parametros, type Resultado } from "@/lib/calculadora";
 import { listarConvites } from "@/lib/convidados-dados";
 import { consultar, type ContextoComEvento } from "@/lib/dal";
 
@@ -24,11 +24,11 @@ export async function carregarParametros(ctx: ContextoComEvento): Promise<{ para
   };
 }
 
-export type Calculo = { base: Base; parametros: Parametros; personalizados: boolean; resultado: Resultado };
+export type Calculo = { base: Base; parametros: Parametros; personalizados: boolean; resultado: Resultado; extras: Extras };
 
 /** Lista atual + parâmetros do casal → quantidades. */
 export async function carregarCalculo(ctx: ContextoComEvento): Promise<Calculo> {
   const [convites, { parametros, personalizados }] = await Promise.all([listarConvites(ctx), carregarParametros(ctx)]);
   const b = base(convites, parametros.pendentesPct);
-  return { base: b, parametros, personalizados, resultado: calcular(b, parametros) };
+  return { base: b, parametros, personalizados, resultado: calcular(b, parametros), extras: extras(convites, b) };
 }

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Quantidades } from "@/components/quantidades";
 import { Cartao, Esqueleto, Titulo } from "@/components/ui";
-import { LEMBRANCINHA_POR, PERFIS_BEBIDA } from "@/lib/calculadora";
+import { CRIANCAS_POR_RECREADOR, LEMBRANCINHA_POR, PERFIS_BEBIDA, type Extras } from "@/lib/calculadora";
 import { carregarCalculo } from "@/lib/calculadora-dados";
 import { requireEvento } from "@/lib/dal";
 import { pluralizar } from "@/lib/formato";
@@ -33,7 +33,7 @@ export default function PaginaCalculadora() {
 
 async function Conteudo() {
   const ctx = await requireEvento();
-  const { base, parametros, personalizados, resultado } = await carregarCalculo(ctx);
+  const { base, parametros, personalizados, resultado, extras } = await carregarCalculo(ctx);
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
@@ -81,6 +81,10 @@ async function Conteudo() {
             {parametros.lembrancinhaMargemPct}% de margem.
           </p>
         </Cartao>
+        <Cartao id="extras">
+          <h2 className="font-serif text-xl">Serviços extras</h2>
+          <ServicosExtras extras={extras} />
+        </Cartao>
       </div>
       <aside>
         <Cartao className="lg:sticky lg:top-6">
@@ -89,5 +93,43 @@ async function Conteudo() {
         </Cartao>
       </aside>
     </div>
+  );
+}
+
+const jaConfirmados = (n: number) => `${n} ${n === 1 ? "já confirmado" : "já confirmados"}`;
+
+/** Espaço kids pela lista; transporte e hospedagem pelo que foi marcado em cada convidado. */
+function ServicosExtras({ extras: e }: { extras: Extras }) {
+  const linhas = [
+    {
+      rotulo: "Espaço kids: crianças e bebês",
+      dica: e.kids ? `Sugestão: ${pluralizar(e.recreadores, "recreador", "recreadores")} (um para cada ${CRIANCAS_POR_RECREADOR}).` : null,
+      valor: e.kids,
+    },
+    {
+      rotulo: "Precisam de transporte",
+      dica: e.transporte ? `${jaConfirmados(e.transporteConfirmados)}.` : "Marquem no cadastro de cada convidado.",
+      valor: e.transporte,
+    },
+    {
+      rotulo: "Precisam de hospedagem",
+      dica: e.hospedagem
+        ? `${jaConfirmados(e.hospedagemConfirmados)} · ${pluralizar(e.hospedagemConvites, "convite", "convites")} (uma ideia de quantos quartos).`
+        : "Marquem no cadastro de cada convidado.",
+      valor: e.hospedagem,
+    },
+  ];
+  return (
+    <dl className="divide-y divide-linha">
+      {linhas.map((l) => (
+        <div key={l.rotulo} className="flex items-baseline justify-between gap-4 py-2">
+          <dt className="text-sm">
+            {l.rotulo}
+            {l.dica && <span className="block text-xs text-tinta-suave">{l.dica}</span>}
+          </dt>
+          <dd className="shrink-0 font-serif text-xl tabular-nums">{l.valor}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }

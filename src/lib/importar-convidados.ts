@@ -82,6 +82,8 @@ export const CAMPOS = {
   restricao: { rotulo: "Restrição alimentar", sinonimos: ["restricao alimentar", "restricao", "alergia", "alergias", "dieta"] },
   observacao: { rotulo: "Observação", sinonimos: ["observacao", "observacoes", "obs", "notas", "nota", "comentario"] },
   confirmacao: { rotulo: "Confirmação", sinonimos: ["confirmacao", "confirmado", "rsvp", "presenca", "vai"] },
+  transporte: { rotulo: "Precisa de transporte (sim/não)", sinonimos: ["transporte", "precisa de transporte", "van", "onibus"] },
+  hospedagem: { rotulo: "Precisa de hospedagem (sim/não)", sinonimos: ["hospedagem", "precisa de hospedagem", "hotel", "hospeda"] },
 } as const;
 export type Campo = keyof typeof CAMPOS;
 export const LISTA_CAMPOS = Object.keys(CAMPOS) as Campo[];
@@ -132,6 +134,8 @@ export type Pessoa = {
   restricao: string | null;
   observacao: string | null;
   confirmacao: Confirmacao;
+  precisaTransporte: boolean;
+  precisaHospedagem: boolean;
 };
 
 export type LinhaImportada = {
@@ -224,6 +228,8 @@ function lerLinha(celulas: string[], mapa: Mapeamento, ctx: Contexto): Omit<Linh
     restricao: limite("restricao", 500),
     observacao: limite("observacao", 2000),
     confirmacao: SIM.has(conf) ? "confirmado" : NAO.has(conf) ? "recusado" : "pendente",
+    precisaTransporte: SIM.has(normalizarNome(valor("transporte"))),
+    precisaHospedagem: SIM.has(normalizarNome(valor("hospedagem"))),
   };
   return { pessoa: erros.length ? null : pessoa, erros, avisos };
 }

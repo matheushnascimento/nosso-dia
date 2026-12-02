@@ -4,7 +4,7 @@ import { ehPapel, PAPEIS, type ConviteFamilia, type Papel, type Pessoa } from "@
 
 const COLUNAS_PESSOA = [
   "id", "convite_id", "nome", "faixa", "idade", "confirmacao",
-  "telefone", "email", "restricao_alimentar", "observacao",
+  "telefone", "email", "restricao_alimentar", "observacao", "precisa_transporte", "precisa_hospedagem",
 ] as const;
 
 type LinhaPessoa = {
@@ -17,6 +17,8 @@ type LinhaPessoa = {
   telefone: string | null;
   email: string | null;
   restricao_alimentar: string | null;
+  precisa_transporte: boolean;
+  precisa_hospedagem: boolean;
   observacao: string | null;
 };
 
@@ -41,6 +43,8 @@ function paraPessoa(l: LinhaPessoa, papeis: Map<string, Papel[]>): Pessoa {
     telefone: l.telefone,
     email: l.email,
     restricaoAlimentar: l.restricao_alimentar,
+    precisaTransporte: l.precisa_transporte,
+    precisaHospedagem: l.precisa_hospedagem,
     observacao: l.observacao,
     papeis: papeis.get(l.id) ?? [],
   };

@@ -86,6 +86,8 @@ export async function importarConvidados(_: EstadoImportacao, fd: FormData): Pro
     telefone: p.telefone,
     email: p.email,
     restricao_alimentar: p.restricao,
+    precisa_transporte: p.precisaTransporte,
+    precisa_hospedagem: p.precisaHospedagem,
     observacao: p.observacao,
     ordem,
   });

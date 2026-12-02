@@ -207,6 +207,8 @@ export interface Pessoas {
   nome: string;
   observacao: string | null;
   ordem: Generated<number>;
+  precisa_hospedagem: Generated<boolean>;
+  precisa_transporte: Generated<boolean>;
   restricao_alimentar: string | null;
   telefone: string | null;
 }

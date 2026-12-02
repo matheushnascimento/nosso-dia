@@ -220,6 +220,8 @@ export async function salvarPessoa(_: EstadoForm, fd: FormData): Promise<EstadoF
           telefone: telefone as string | null,
           email: email as string | null,
           restricao_alimentar: restricao as string | null,
+          precisa_transporte: fd.get("precisa_transporte") === "1",
+          precisa_hospedagem: fd.get("precisa_hospedagem") === "1",
           observacao: observacao as string | null,
         })
         .where("id", "=", id)
