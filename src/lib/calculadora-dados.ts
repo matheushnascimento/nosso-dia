@@ -1,5 +1,5 @@
 import "server-only";
-import { PADRAO, base, calcular, ehPerfilBebida, type Base, type Parametros, type Resultado } from "@/lib/calculadora";
+import { PADRAO, base, calcular, ehLembrancinhaPor, ehPerfilBebida, type Base, type Parametros, type Resultado } from "@/lib/calculadora";
 import { listarConvites } from "@/lib/convidados-dados";
 import { consultar, type ContextoComEvento } from "@/lib/dal";
 
@@ -18,6 +18,8 @@ export async function carregarParametros(ctx: ContextoComEvento): Promise<{ para
       perfilBebida: ehPerfilBebida(linha.perfil_bebida) ? linha.perfil_bebida : PADRAO.perfilBebida,
       docesPorPessoa: linha.doces_por_pessoa,
       convidadosPorGarcom: linha.convidados_por_garcom,
+      lembrancinhaPor: ehLembrancinhaPor(linha.lembrancinha_por) ? linha.lembrancinha_por : PADRAO.lembrancinhaPor,
+      lembrancinhaMargemPct: linha.lembrancinha_margem_pct,
     },
   };
 }

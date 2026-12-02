@@ -15,6 +15,16 @@ export function ehPerfilBebida(v: string): v is PerfilBebida {
   return Object.hasOwn(PERFIS_BEBIDA, v);
 }
 
+export const LEMBRANCINHA_POR = {
+  pessoa: { rotulo: "Por pessoa (adultos e crianças)" },
+  convite: { rotulo: "Uma por convite (família)" },
+} as const;
+export type LembrancinhaPor = keyof typeof LEMBRANCINHA_POR;
+
+export function ehLembrancinhaPor(v: string): v is LembrancinhaPor {
+  return Object.hasOwn(LEMBRANCINHA_POR, v);
+}
+
 export type Parametros = {
   pendentesPct: number;
   pessoasPorMesa: number;
@@ -22,6 +32,8 @@ export type Parametros = {
   bebemAlcoolPct: number;
   perfilBebida: PerfilBebida;
   docesPorPessoa: number;
+  lembrancinhaPor: LembrancinhaPor;
+  lembrancinhaMargemPct: number;
   convidadosPorGarcom: number;
 };
 
@@ -33,16 +45,19 @@ export const PADRAO: Parametros = {
   bebemAlcoolPct: 70,
   perfilBebida: "moderado",
   docesPorPessoa: 4,
+  lembrancinhaPor: "pessoa",
+  lembrancinhaMargemPct: 5,
   convidadosPorGarcom: 15,
 };
 
 /** Limites de cada parâmetro (os mesmos checks do banco). */
-export const LIMITES: Record<Exclude<keyof Parametros, "perfilBebida">, [number, number]> = {
+export const LIMITES: Record<Exclude<keyof Parametros, "perfilBebida" | "lembrancinhaPor">, [number, number]> = {
   pendentesPct: [0, 100],
   pessoasPorMesa: [2, 20],
   horasFesta: [1, 14],
   bebemAlcoolPct: [0, 100],
   docesPorPessoa: [0, 20],
+  lembrancinhaMargemPct: [0, 50],
   convidadosPorGarcom: [5, 40],
 };
 
@@ -68,16 +83,22 @@ export type Base = {
   pessoas: number;
   confirmados: number;
   pendentesConsiderados: number;
+  /** convites com alguém na conta: os que têm confirmado + a mesma parte dos que só têm pendentes */
+  convites: number;
 };
 
 /** Confirmados contam inteiros; dos pendentes, só a porcentagem escolhida. Quem não vai fica de fora. */
 export function base(convites: ConviteFamilia[], pendentesPct: number): Base {
   const conta = { adulto: [0, 0], crianca: [0, 0], bebe: [0, 0] } as Record<string, [number, number]>;
+  let convitesConfirmados = 0;
+  let convitesSoPendentes = 0;
   for (const c of convites) {
     for (const p of c.pessoas) {
       if (p.confirmacao === "confirmado") conta[p.faixa][0]++;
       else if (p.confirmacao === "pendente") conta[p.faixa][1]++;
     }
+    if (c.pessoas.some((p) => p.confirmacao === "confirmado")) convitesConfirmados++;
+    else if (c.pessoas.some((p) => p.confirmacao === "pendente")) convitesSoPendentes++;
   }
   const f = pendentesPct / 100;
   // arredonda cada faixa para cima: melhor sobrar um lugar do que faltar
@@ -93,6 +114,7 @@ export function base(convites: ConviteFamilia[], pendentesPct: number): Base {
     pessoas: adultos + criancas,
     confirmados,
     pendentesConsiderados: adultos + criancas + bebes - confirmados,
+    convites: convitesConfirmados + Math.ceil(convitesSoPendentes * f),
   };
 }
 
@@ -108,6 +130,7 @@ export type Resultado = {
   boloKg: number;
   doces: number;
   bemCasados: number;
+  lembrancinhas: number;
   garcons: number;
 };
 
@@ -132,6 +155,7 @@ export function calcular(b: Base, p: Parametros): Resultado {
     boloKg: meio(b.pessoas * POR_PESSOA.boloKg),
     doces: b.pessoas * p.docesPorPessoa,
     bemCasados: b.pessoas,
+    lembrancinhas: inteiro((p.lembrancinhaPor === "convite" ? b.convites : b.pessoas) * (1 + p.lembrancinhaMargemPct / 100)),
     garcons: inteiro(b.pessoas / p.convidadosPorGarcom),
   };
 }
@@ -155,6 +179,9 @@ export const ITENS = {
     { chave: "doces", rotulo: "Doces", unidade: "", dica: null },
     { chave: "bemCasados", rotulo: "Bem-casados", unidade: "", dica: "Um por convidado." },
     { chave: "garcons", rotulo: "Garçons", unidade: "", dica: "Serviço à francesa pede mais." },
+  ],
+  lembrancinhas: [
+    { chave: "lembrancinhas", rotulo: "Lembrancinhas", unidade: "", dica: null },
   ],
 } as const satisfies Record<string, readonly { chave: keyof Resultado; rotulo: string; unidade: string; dica: string | null }[]>;
 

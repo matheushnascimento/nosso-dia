@@ -44,6 +44,8 @@ export interface CalculadoraParametros {
   doces_por_pessoa: Generated<number>;
   evento_id: string;
   horas_festa: Generated<number>;
+  lembrancinha_margem_pct: Generated<number>;
+  lembrancinha_por: Generated<string>;
   pendentes_pct: Generated<number>;
   perfil_bebida: Generated<string>;
   pessoas_por_mesa: Generated<number>;
