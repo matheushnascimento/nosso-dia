@@ -104,6 +104,8 @@ src/
     campos-fornecedor/ campos próprios de cada categoria (um módulo por categoria), validação e resumo
     convidados.ts      faixas, confirmações, lados, contagem e filtros da lista (puro, com testes)
     convidados-dados.ts convites e pessoas do casal
+    cortejo.ts         papéis do cortejo, situação do traje, ordem e grupos de entrada (puro, com testes)
+    cortejo-dados.ts   quem entra, orientações de traje e a música da entrada dos padrinhos
     calculadora.ts     quantidades a partir da lista (mesas, bebidas, bolo, garçons…) e parâmetros (puro, com testes)
     calculadora-dados.ts parâmetros do casal + lista → quantidades
     importar-convidados.ts leitura de CSV, colunas, validação, repetidos e agrupamento (puro, com testes)
@@ -132,6 +134,7 @@ src/
     (app)/votos/       votos de cada um: editor privado, salvamento automático, impressão
     (app)/convidados/  lista por convite, cadastro rápido, filtros, confirmação em lote, edição de cada pessoa;
                        importar/ traz uma planilha (CSV ou colada) com prévia antes de gravar;
+                       cortejo/ traje por papel, situação de cada um e ordem de entrada para imprimir;
                        calculadora/ quantidades estimadas e ajustes (também na página dos fornecedores de espaço, buffet e bebidas)
     (app)/musica/      setlist por momento: adicionar, reordenar, imprimir para o DJ ou a banda
     (app)/estilo/      questionário de estilo e formato (tags que ativam checklists) e referências
