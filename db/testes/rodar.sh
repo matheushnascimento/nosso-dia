@@ -28,7 +28,11 @@ aplicar() { # banco, padrão de arquivos
 conferir() { # saída de um arquivo de testes
   local saida=$1
   echo "$saida" | grep -E '^(ok|FALHOU)|\| (t|f|ok|FALHOU)' || true
-  if echo "$saida" | grep -qE 'FALHOU|\| f$|ERROR'; then falhas=$((falhas + 1)); fi
+  # erros do psql também contam (ex.: "error: no rows returned for \gset" para o arquivo no meio)
+  if echo "$saida" | grep -qE 'FALHOU|\| f$|ERROR|error:'; then
+    echo "$saida" | grep -E 'ERROR|error:' || true
+    falhas=$((falhas + 1))
+  fi
 }
 
 echo "== Rodada A: M0 + M1 → testes do M0"
@@ -70,6 +74,7 @@ conferir "$("${PSQL[@]}" -d nd_teste_c -f "$DIR/101_testes_musica_assessoria.sql
 conferir "$("${PSQL[@]}" -d nd_teste_c -f "$DIR/102_testes_convidados.sql" 2>&1)"
 conferir "$("${PSQL[@]}" -d nd_teste_c -f "$DIR/103_testes_calculadora.sql" 2>&1)"
 conferir "$("${PSQL[@]}" -d nd_teste_c -f "$DIR/104_testes_papeis.sql" 2>&1)"
+conferir "$("${PSQL[@]}" -d nd_teste_c -f "$DIR/105_testes_cortejo.sql" 2>&1)"
 
 echo
 if [ "$falhas" -gt 0 ]; then echo "❌ Falhas em $falhas rodada(s)."; exit 1; fi

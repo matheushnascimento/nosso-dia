@@ -31,6 +31,8 @@ export type LadoConvidado = "a" | "ambos" | "b";
 
 export type PapelMembro = "parceiro";
 
+export type SituacaoTraje = "avisada" | "pendente" | "providenciou" | "provou";
+
 export type StatusFornecedor = "contratado" | "descartado" | "orcamento_pedido" | "orcamento_recebido" | "pesquisando" | "visita";
 
 export type StatusTarefa = "concluida" | "pendente";
@@ -68,6 +70,16 @@ export interface ConvitesParceiro {
   expira_em: Generated<string>;
   id: Generated<string>;
   token: Generated<string>;
+}
+
+export interface CortejoOrientacoes {
+  atualizado_em: Generated<string>;
+  cor: string | null;
+  evento_id: string;
+  observacao: string | null;
+  papel: string;
+  referencia: string | null;
+  tecido: string | null;
 }
 
 export interface EventoPacotes {
@@ -172,8 +184,12 @@ export interface Perfis {
 export interface PessoaPapeis {
   criado_em: Generated<string>;
   evento_id: string;
+  junto_anterior: Generated<boolean>;
+  nota_entrada: string | null;
+  ordem: number | null;
   papel: string;
   pessoa_id: string;
+  traje: Generated<SituacaoTraje>;
 }
 
 export interface Pessoas {
@@ -309,6 +325,7 @@ export interface DB {
   calculadora_parametros: CalculadoraParametros;
   convites_familia: ConvitesFamilia;
   convites_parceiro: ConvitesParceiro;
+  cortejo_orientacoes: CortejoOrientacoes;
   evento_pacotes: EventoPacotes;
   evento_tags: EventoTags;
   eventos: Eventos;

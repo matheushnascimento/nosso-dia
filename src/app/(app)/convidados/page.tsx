@@ -38,6 +38,9 @@ export default function PaginaConvidados({ searchParams }: PageProps<"/convidado
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <Titulo>Convidados</Titulo>
           <div className="flex flex-wrap gap-2">
+            <BotaoLink href="/convidados/cortejo" variante="secundario">
+              Cortejo
+            </BotaoLink>
             <BotaoLink href="/convidados/calculadora" variante="secundario">
               Calculadora
             </BotaoLink>

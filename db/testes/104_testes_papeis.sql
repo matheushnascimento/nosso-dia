@@ -105,6 +105,9 @@ set role anon;
 select pg_temp.ok('anônimo não acessa papéis', pg_temp.erro('select * from pessoa_papeis') = '42501');
 reset role;
 -- apagar o casamento inteiro com papéis marcados não quebra
+-- (numa transação desfeita no fim: os próximos arquivos de teste usam o casamento da Ana)
+begin;
 insert into pessoa_papeis (pessoa_id, evento_id, papel) values (:'gil', :'ev', 'padrinho');
 delete from eventos where id = :'ev';
 select pg_temp.ok('apagar o casamento com padrinhos marcados não quebra', not exists (select 1 from eventos where id = :'ev'));
+rollback;
