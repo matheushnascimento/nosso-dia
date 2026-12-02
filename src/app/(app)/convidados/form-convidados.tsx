@@ -158,6 +158,19 @@ export function FormPessoa({ pessoa, sozinha }: { pessoa: Pessoa; sozinha: boole
           </div>
           <span className="text-xs text-tinta-suave">Padrinhos, daminhas e pajens trazem tarefas próprias para o checklist.</span>
         </fieldset>
+        <fieldset className="flex flex-col gap-1.5 text-sm">
+          <legend className="mb-1.5 font-medium">Precisa de</legend>
+          <div className="flex flex-wrap gap-x-4 gap-y-2">
+            <label className="flex items-center gap-2">
+              <input type="checkbox" name="precisa_transporte" value="1" defaultChecked={pessoa.precisaTransporte} className="size-4 accent-tinta" />
+              Transporte
+            </label>
+            <label className="flex items-center gap-2">
+              <input type="checkbox" name="precisa_hospedagem" value="1" defaultChecked={pessoa.precisaHospedagem} className="size-4 accent-tinta" />
+              Hospedagem
+            </label>
+          </div>
+        </fieldset>
         <Campo rotulo="Restrição alimentar (opcional)" dica="Alergias, vegetariano, sem glúten… vai para o buffet.">
           <Entrada name="restricao_alimentar" maxLength={500} defaultValue={pessoa.restricaoAlimentar ?? ""} />
         </Campo>
