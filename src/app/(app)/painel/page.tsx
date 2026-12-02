@@ -184,9 +184,16 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/painel">["
           ) : (
             <p className="mt-2 text-sm text-tinta-suave">Nenhum convidado ainda.</p>
           )}
-          <Link href="/convidados" className="mt-2 inline-block text-sm text-tinta-suave underline-offset-4 hover:text-tinta hover:underline">
-            {convidados.pessoas > 0 ? "Ver a lista →" : "Montar a lista →"}
-          </Link>
+          <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+            <Link href="/convidados" className="text-tinta-suave underline-offset-4 hover:text-tinta hover:underline">
+              {convidados.pessoas > 0 ? "Ver a lista →" : "Montar a lista →"}
+            </Link>
+            {convidados.pessoas > 0 && (
+              <Link href="/convidados/calculadora" className="text-tinta-suave underline-offset-4 hover:text-tinta hover:underline">
+                Calculadora →
+              </Link>
+            )}
+          </p>
         </Cartao>
 
         <Cartao className="md:col-span-2">
