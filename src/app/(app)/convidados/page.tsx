@@ -35,9 +35,14 @@ export default function PaginaConvidados({ searchParams }: PageProps<"/convidado
       <div>
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <Titulo>Convidados</Titulo>
-          <BotaoLink href="/convidados/importar" variante="secundario">
-            Importar planilha
-          </BotaoLink>
+          <div className="flex flex-wrap gap-2">
+            <BotaoLink href="/convidados/calculadora" variante="secundario">
+              Calculadora
+            </BotaoLink>
+            <BotaoLink href="/convidados/importar" variante="secundario">
+              Importar planilha
+            </BotaoLink>
+          </div>
         </div>
         <p className="mt-2 max-w-2xl text-tinta-suave">
           A lista de vocês dois, por convite: quem vem junto fica no mesmo convite. Por enquanto, as confirmações são
