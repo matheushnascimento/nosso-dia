@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   contar,
+  descreverFiltro,
   filtrar,
   gruposEmUso,
   gruposParaSugerir,
@@ -95,4 +96,10 @@ test("filtrar por papel olha as pessoas", () => {
 test("filtrar por quem precisa de transporte ou hospedagem", () => {
   assert.deepEqual(filtrar(lista, { precisa: "transporte" }).flatMap((c) => c.pessoas.map((p) => p.nome)), ["Lia Conceição"]);
   assert.deepEqual(filtrar(lista, { precisa: "hospedagem" }).flatMap((c) => c.pessoas.map((p) => p.nome)), ["Lia Conceição", "Marcos"]);
+});
+
+test("descreverFiltro para o cabeçalho da lista impressa", () => {
+  const lados = { a: "Ana", b: "Bruno", ambos: "Dos dois" };
+  assert.equal(descreverFiltro({}, lados), "");
+  assert.equal(descreverFiltro({ lado: "b", confirmacao: "pendente", precisa: "hospedagem" }, lados), "De quem: Bruno · Pendente · Precisam de hospedagem");
 });
