@@ -7,11 +7,13 @@ import {
   FAIXAS,
   LADOS,
   PAPEIS,
+  PRECISA,
   contar,
   ehConfirmacao,
   ehFaixa,
   ehLado,
   ehPapel,
+  ehPrecisa,
   filtrar,
   gruposEmUso,
   gruposParaSugerir,
@@ -70,7 +72,9 @@ function lerFiltro(sp: Record<string, string | string[] | undefined>): Filtro {
   const faixa = primeiro(sp.faixa);
   const confirmacao = primeiro(sp.confirmacao);
   const papel = primeiro(sp.papel);
+  const precisa = primeiro(sp.precisa);
   return {
+    precisa: ehPrecisa(precisa) ? precisa : undefined,
     papel: ehPapel(papel) ? papel : undefined,
     lado: ehLado(lado) ? lado : undefined,
     faixa: ehFaixa(faixa) ? faixa : undefined,
@@ -185,6 +189,17 @@ function Contadores({ total, estimados }: { total: ReturnType<typeof contar>; es
           </Link>
         </p>
       )}
+      {(total.transporte > 0 || total.hospedagem > 0) && (
+        <p className="mt-2 text-sm text-tinta-suave">
+          {[
+            total.transporte > 0 && `${total.transporte} ${total.transporte === 1 ? "precisa" : "precisam"} de transporte`,
+            total.hospedagem > 0 && `${total.hospedagem} ${total.hospedagem === 1 ? "precisa" : "precisam"} de hospedagem`,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+          .
+        </p>
+      )}
       {total.comRestricao > 0 && (
         <p className="mt-2 text-sm text-tinta-suave">
           {pluralizar(total.comRestricao, "pessoa com restrição alimentar", "pessoas com restrição alimentar")}.
@@ -237,6 +252,14 @@ function Filtros({ filtro, lados, grupos }: { filtro: Filtro; lados: Record<Lado
         {Object.entries(PAPEIS).map(([v, { plural }]) => (
           <option key={v} value={v}>
             {plural}
+          </option>
+        ))}
+      </Selecao>
+      <Selecao name="precisa" defaultValue={filtro.precisa ?? ""} aria-label="Precisa de">
+        <option value="">Precisa de</option>
+        {Object.entries(PRECISA).map(([v, rotulo]) => (
+          <option key={v} value={v}>
+            {rotulo}
           </option>
         ))}
       </Selecao>
@@ -294,6 +317,8 @@ function LinhaPessoa({ p }: { p: Pessoa }) {
             {PAPEIS[papel].rotulo.toLowerCase()}
           </Selo>
         ))}
+        {p.precisaTransporte && <Selo>transporte</Selo>}
+        {p.precisaHospedagem && <Selo>hospedagem</Selo>}
         {p.restricaoAlimentar && (
           <Selo tom="rose" title={p.restricaoAlimentar}>
             restrição

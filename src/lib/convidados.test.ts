@@ -16,7 +16,7 @@ import {
 function pessoa(nome: string, extra: Partial<Pessoa> = {}): Pessoa {
   return {
     id: nome, conviteId: "c", nome, faixa: "adulto", idade: null, confirmacao: "pendente",
-    telefone: null, email: null, restricaoAlimentar: null, observacao: null, papeis: [], ...extra,
+    telefone: null, email: null, restricaoAlimentar: null, observacao: null, papeis: [], precisaTransporte: false, precisaHospedagem: false, ...extra,
   };
 }
 
@@ -25,11 +25,11 @@ const lista: ConviteFamilia[] = [
     id: "1", nome: "Família Conceição", lado: "a", grupo: "Família",
     pessoas: [
       pessoa("José Conceição", { confirmacao: "confirmado", restricaoAlimentar: "sem glúten", papeis: ["padrinho", "testemunha"] }),
-      pessoa("Lia Conceição", { faixa: "crianca", confirmacao: "confirmado" }),
+      pessoa("Lia Conceição", { faixa: "crianca", confirmacao: "confirmado", precisaTransporte: true, precisaHospedagem: true }),
       pessoa("Téo Conceição", { faixa: "bebe" }),
     ],
   },
-  { id: "2", nome: "Marcos", lado: "b", grupo: "trabalho", pessoas: [pessoa("Marcos", { confirmacao: "recusado" })] },
+  { id: "2", nome: "Marcos", lado: "b", grupo: "trabalho", pessoas: [pessoa("Marcos", { confirmacao: "recusado", precisaHospedagem: true })] },
   { id: "3", nome: "Vazio", lado: "ambos", grupo: null, pessoas: [] },
 ];
 
@@ -52,7 +52,7 @@ test("nomeDoConvite usa o informado ou monta a partir dos nomes", () => {
 test("contar soma confirmações, faixas, restrições e só convites com gente", () => {
   assert.deepEqual(contar(lista), {
     convites: 2, pessoas: 4, confirmados: 2, pendentes: 1, recusados: 1,
-    adultos: 2, criancas: 1, bebes: 1, comRestricao: 1,
+    adultos: 2, criancas: 1, bebes: 1, comRestricao: 1, transporte: 1, hospedagem: 1, // Marcos não vai: não conta
   });
   assert.equal(contar([]).pessoas, 0);
 });
@@ -90,4 +90,9 @@ test("grupos: sugestões sem repetir os já usados; em uso em ordem alfabética"
 test("filtrar por papel olha as pessoas", () => {
   assert.deepEqual(filtrar(lista, { papel: "testemunha" }).flatMap((c) => c.pessoas.map((p) => p.nome)), ["José Conceição"]);
   assert.deepEqual(filtrar(lista, { papel: "daminha" }), []);
+});
+
+test("filtrar por quem precisa de transporte ou hospedagem", () => {
+  assert.deepEqual(filtrar(lista, { precisa: "transporte" }).flatMap((c) => c.pessoas.map((p) => p.nome)), ["Lia Conceição"]);
+  assert.deepEqual(filtrar(lista, { precisa: "hospedagem" }).flatMap((c) => c.pessoas.map((p) => p.nome)), ["Lia Conceição", "Marcos"]);
 });

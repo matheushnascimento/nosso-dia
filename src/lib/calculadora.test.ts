@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { PADRAO, base, calcular, formatarQuantidade, type Base } from "./calculadora";
+import { PADRAO, base, calcular, extras, formatarQuantidade, type Base } from "./calculadora";
 import type { Confirmacao, ConviteFamilia, Faixa } from "./convidados";
 
 function convite(...pessoas: [Faixa, Confirmacao][]): ConviteFamilia {
@@ -8,7 +8,7 @@ function convite(...pessoas: [Faixa, Confirmacao][]): ConviteFamilia {
     id: "c", nome: "c", lado: "ambos", grupo: null,
     pessoas: pessoas.map(([faixa, confirmacao], i) => ({
       id: String(i), conviteId: "c", nome: String(i), faixa, idade: null, confirmacao,
-      telefone: null, email: null, restricaoAlimentar: null, observacao: null, papeis: [],
+      telefone: null, email: null, restricaoAlimentar: null, observacao: null, papeis: [], precisaTransporte: false, precisaHospedagem: false,
     })),
   };
 }
@@ -82,4 +82,22 @@ test("convites na conta: com algum confirmado inteiros; só pendentes pela porce
   ];
   assert.equal(base(lista, 50).convites, 3); // 1 + ceil(3 × 0,5)
   assert.equal(base(lista, 0).convites, 1);
+});
+
+test("extras: recreadores por crianças e bebês; transporte e hospedagem sem quem não vai", () => {
+  const lista = [
+    convite(["adulto", "confirmado"], ["crianca", "confirmado"]),
+    convite(["adulto", "pendente"], ["bebe", "pendente"]),
+    convite(["adulto", "recusado"]),
+  ];
+  lista[0].pessoas[0].precisaHospedagem = true; lista[0].pessoas[1].precisaHospedagem = true;
+  lista[1].pessoas[0].precisaTransporte = true;
+  lista[2].pessoas[0].precisaTransporte = true; lista[2].pessoas[0].precisaHospedagem = true;
+  const r = extras(lista, base(lista, 100));
+  assert.deepEqual(r, {
+    kids: 2, recreadores: 1, transporte: 1, transporteConfirmados: 0,
+    hospedagem: 2, hospedagemConfirmados: 2, hospedagemConvites: 1,
+  });
+  assert.equal(extras([], base([], 80)).recreadores, 0);
+  assert.equal(extras([], { ...base([], 80), criancas: 17 }).recreadores, 3);
 });

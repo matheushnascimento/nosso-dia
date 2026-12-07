@@ -56,6 +56,8 @@ export type Pessoa = {
   telefone: string | null;
   email: string | null;
   restricaoAlimentar: string | null;
+  precisaTransporte: boolean;
+  precisaHospedagem: boolean;
   observacao: string | null;
   papeis: Papel[];
 };
@@ -125,12 +127,15 @@ export type Contagem = {
   criancas: number;
   bebes: number;
   comRestricao: number;
+  /** de quem vai ou ainda não respondeu (quem não vai fica de fora) */
+  transporte: number;
+  hospedagem: number;
 };
 
 export function contar(convites: ConviteFamilia[]): Contagem {
   const c: Contagem = {
     convites: 0, pessoas: 0, confirmados: 0, pendentes: 0, recusados: 0,
-    adultos: 0, criancas: 0, bebes: 0, comRestricao: 0,
+    adultos: 0, criancas: 0, bebes: 0, comRestricao: 0, transporte: 0, hospedagem: 0,
   };
   for (const convite of convites) {
     if (convite.pessoas.length) c.convites++;
@@ -143,15 +148,28 @@ export function contar(convites: ConviteFamilia[]): Contagem {
       else if (p.faixa === "crianca") c.criancas++;
       else c.bebes++;
       if (p.restricaoAlimentar) c.comRestricao++;
+      if (p.confirmacao !== "recusado") {
+        if (p.precisaTransporte) c.transporte++;
+        if (p.precisaHospedagem) c.hospedagem++;
+      }
     }
   }
   return c;
 }
 
-export type Filtro = { lado?: Lado; grupo?: string; faixa?: Faixa; confirmacao?: Confirmacao; papel?: Papel; busca?: string };
+export const PRECISA = { transporte: "Precisam de transporte", hospedagem: "Precisam de hospedagem" } as const;
+export type Precisa = keyof typeof PRECISA;
+
+export function ehPrecisa(v: string): v is Precisa {
+  return Object.hasOwn(PRECISA, v);
+}
+
+export type Filtro = {
+  lado?: Lado; grupo?: string; faixa?: Faixa; confirmacao?: Confirmacao; papel?: Papel; precisa?: Precisa; busca?: string;
+};
 
 export function temFiltro(f: Filtro): boolean {
-  return Boolean(f.lado || f.grupo || f.faixa || f.confirmacao || f.papel || f.busca);
+  return Boolean(f.lado || f.grupo || f.faixa || f.confirmacao || f.papel || f.precisa || f.busca);
 }
 
 /**
@@ -171,6 +189,7 @@ export function filtrar(convites: ConviteFamilia[], f: Filtro): ConviteFamilia[]
         (!f.faixa || p.faixa === f.faixa) &&
         (!f.confirmacao || p.confirmacao === f.confirmacao) &&
         (!f.papel || p.papeis.includes(f.papel)) &&
+        (!f.precisa || (f.precisa === "transporte" ? p.precisaTransporte : p.precisaHospedagem)) &&
         (!busca || conviteBate || normalizarNome(p.nome).includes(busca)),
     );
     if (pessoas.length) resultado.push({ ...c, pessoas });

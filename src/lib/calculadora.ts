@@ -198,3 +198,48 @@ export function formatarQuantidade(n: number, unidade: string): string {
   const numero = n.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
   return unidade ? `${numero} ${unidade}` : numero;
 }
+
+// ----------------------------------------------------------------------------- serviços extras (#51)
+
+/** Uma regra comum de espaço kids: um recreador para cada 8 crianças. */
+export const CRIANCAS_POR_RECREADOR = 8;
+
+export type Extras = {
+  /** crianças e bebês na conta (com a mesma parte dos pendentes) */
+  kids: number;
+  recreadores: number;
+  /** marcados em cada convidado; quem não vai fica de fora */
+  transporte: number;
+  transporteConfirmados: number;
+  hospedagem: number;
+  hospedagemConfirmados: number;
+  /** convites com alguém que precisa de hospedagem: uma ideia de quantos quartos */
+  hospedagemConvites: number;
+};
+
+export function extras(convites: ConviteFamilia[], b: Base): Extras {
+  const kids = b.criancas + b.bebes;
+  const r: Extras = {
+    kids,
+    recreadores: Math.ceil(kids / CRIANCAS_POR_RECREADOR),
+    transporte: 0, transporteConfirmados: 0, hospedagem: 0, hospedagemConfirmados: 0, hospedagemConvites: 0,
+  };
+  for (const c of convites) {
+    let conviteHospeda = false;
+    for (const p of c.pessoas) {
+      if (p.confirmacao === "recusado") continue;
+      const confirmado = p.confirmacao === "confirmado";
+      if (p.precisaTransporte) {
+        r.transporte++;
+        if (confirmado) r.transporteConfirmados++;
+      }
+      if (p.precisaHospedagem) {
+        r.hospedagem++;
+        if (confirmado) r.hospedagemConfirmados++;
+        conviteHospeda = true;
+      }
+    }
+    if (conviteHospeda) r.hospedagemConvites++;
+  }
+  return r;
+}

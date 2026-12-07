@@ -97,6 +97,7 @@ test("agrupar: mesma coluna convite vai junto, convite existente recebe, sem con
   const p = (nome: string, convite: string | null) => ({
     nome, convite, lado: "a" as const, grupo: null, faixa: "adulto" as const, idade: null,
     telefone: null, email: null, restricao: null, observacao: null, confirmacao: "pendente" as const,
+    precisaTransporte: false, precisaHospedagem: false,
   });
   const g = agrupar(
     [p("João", "Família Silva"), p("Maria", "familia silva"), p("Rui", null), p("Bia", "Os Souza"), p("Gil", null)],
@@ -104,4 +105,10 @@ test("agrupar: mesma coluna convite vai junto, convite existente recebe, sem con
   );
   assert.deepEqual(g.novos.map((c) => [c.nome, c.pessoas.length]), [["Família Silva", 2], ["Rui", 1], ["Gil", 1]]);
   assert.deepEqual([...g.emExistentes].map(([id, ps]) => [id, ps.map((x) => x.nome)]), [["x", ["Bia"]]]);
+});
+
+test("transporte e hospedagem: sim marca, o resto não", () => {
+  const linhas = lerCsv("nome;transporte;hotel\nRui;sim;\nBia;não;x\n");
+  const r = interpretar(linhas, { mapa: adivinharMapeamento(linhas[0]), temCabecalho: true, contexto: ctx, existentes: [] });
+  assert.deepEqual(r.map((l) => [l.pessoa?.precisaTransporte, l.pessoa?.precisaHospedagem]), [[true, false], [false, true]]);
 });
