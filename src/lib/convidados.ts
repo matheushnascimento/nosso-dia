@@ -197,6 +197,21 @@ export function filtrar(convites: ConviteFamilia[], f: Filtro): ConviteFamilia[]
   return resultado;
 }
 
+/** O que os filtros estão mostrando, em texto (para a lista impressa): "Confirmados · Crianças (6 a 12)". */
+export function descreverFiltro(f: Filtro, lados: Record<Lado, string>): string {
+  return [
+    f.busca && `Busca: “${f.busca}”`,
+    f.lado && `De quem: ${lados[f.lado]}`,
+    f.grupo && `Grupo: ${f.grupo}`,
+    f.faixa && FAIXAS[f.faixa].rotulo,
+    f.confirmacao && CONFIRMACOES[f.confirmacao].rotulo,
+    f.papel && PAPEIS[f.papel].plural,
+    f.precisa && PRECISA[f.precisa],
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 /** Grupos já usados (sem repetir maiúsculas/acentos) seguidos das sugestões que faltam. */
 export function gruposParaSugerir(convites: ConviteFamilia[]): string[] {
   const vistos = new Map<string, string>();

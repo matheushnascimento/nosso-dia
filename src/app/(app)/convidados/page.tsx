@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { BotaoImprimir } from "@/components/botao-imprimir";
 import { BotaoLink, Cartao, Entrada, Esqueleto, Selecao, Selo, Titulo, cx } from "@/components/ui";
 import {
   CONFIRMACOES,
@@ -9,6 +10,7 @@ import {
   PAPEIS,
   PRECISA,
   contar,
+  descreverFiltro,
   ehConfirmacao,
   ehFaixa,
   ehLado,
@@ -27,6 +29,7 @@ import {
 } from "@/lib/convidados";
 import { listarConvites } from "@/lib/convidados-dados";
 import { getMembros, requireEvento } from "@/lib/dal";
+import { dataPorExtenso, hojeSP } from "@/lib/datas";
 import { pluralizar } from "@/lib/formato";
 import { definirConfirmacao } from "./actions";
 import { FormNovoConvite } from "./form-convidados";
@@ -36,10 +39,11 @@ export const metadata: Metadata = { title: "Convidados" };
 export default function PaginaConvidados({ searchParams }: PageProps<"/convidados">) {
   return (
     <div className="flex flex-col gap-6">
-      <div>
+      <div className="print:hidden">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <Titulo>Convidados</Titulo>
           <div className="flex flex-wrap gap-2">
+            <BotaoImprimir>Imprimir lista</BotaoImprimir>
             <BotaoLink href="/convidados/cortejo" variante="secundario">
               Cortejo
             </BotaoLink>
@@ -94,60 +98,152 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/convidados
   const nVisiveis = contar(visiveis).pessoas;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
-      <div className="flex min-w-0 flex-col gap-4">
-        <Contadores total={total} estimados={ctx.evento.convidados_estimados} />
+    <>
+      <ListaImpressa nome={ctx.evento.nome_exibicao} convites={visiveis} lados={lados} filtro={descreverFiltro(filtro, lados)} />
+      <div className="grid gap-6 print:hidden lg:grid-cols-[1fr_20rem]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <Contadores total={total} estimados={ctx.evento.convidados_estimados} />
 
-        {convites.length > 0 && <Filtros filtro={filtro} lados={lados} grupos={gruposEmUso(convites)} />}
+          {convites.length > 0 && <Filtros filtro={filtro} lados={lados} grupos={gruposEmUso(convites)} />}
 
-        {convites.length === 0 ? (
-          <Cartao>
-            <p className="font-serif text-xl">Nenhum convidado ainda</p>
-            <p className="mt-2 text-tinta-suave">
-              Comecem pelo cadastro rápido: um nome por linha, e quem vem junto fica no mesmo convite. Se a lista já
-              está numa planilha,{" "}
-              <Link href="/convidados/importar" className="underline underline-offset-4 hover:text-tinta">
-                importem de uma vez
-              </Link>
-              .
-            </p>
-          </Cartao>
-        ) : visiveis.length === 0 ? (
-          <Cartao>
-            <p className="py-6 text-center text-tinta-suave">Ninguém com esses filtros.</p>
-          </Cartao>
-        ) : (
-          <form action={definirConfirmacao} className="flex flex-col gap-4">
-            <div className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="text-tinta-suave">
-                {temFiltro(filtro) ? `${pluralizar(nVisiveis, "pessoa", "pessoas")} com esses filtros · ` : ""}
-                Marcar as selecionadas como:
-              </span>
-              {(Object.keys(CONFIRMACOES) as Confirmacao[]).map((s) => (
-                <button
-                  key={s}
-                  name="status"
-                  value={s}
-                  className="rounded-full border border-linha bg-cartao px-3 py-1.5 hover:border-tinta/40"
-                >
-                  {CONFIRMACOES[s].rotulo}
-                </button>
+          {convites.length === 0 ? (
+            <Cartao>
+              <p className="font-serif text-xl">Nenhum convidado ainda</p>
+              <p className="mt-2 text-tinta-suave">
+                Comecem pelo cadastro rápido: um nome por linha, e quem vem junto fica no mesmo convite. Se a lista já
+                está numa planilha,{" "}
+                <Link href="/convidados/importar" className="underline underline-offset-4 hover:text-tinta">
+                  importem de uma vez
+                </Link>
+                .
+              </p>
+            </Cartao>
+          ) : visiveis.length === 0 ? (
+            <Cartao>
+              <p className="py-6 text-center text-tinta-suave">Ninguém com esses filtros.</p>
+            </Cartao>
+          ) : (
+            <form action={definirConfirmacao} className="flex flex-col gap-4">
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                <span className="text-tinta-suave">
+                  {temFiltro(filtro) ? `${pluralizar(nVisiveis, "pessoa", "pessoas")} com esses filtros · ` : ""}
+                  Marcar as selecionadas como:
+                </span>
+                {(Object.keys(CONFIRMACOES) as Confirmacao[]).map((s) => (
+                  <button
+                    key={s}
+                    name="status"
+                    value={s}
+                    className="rounded-full border border-linha bg-cartao px-3 py-1.5 hover:border-tinta/40"
+                  >
+                    {CONFIRMACOES[s].rotulo}
+                  </button>
+                ))}
+              </div>
+              {visiveis.map((c) => (
+                <CartaoConvite key={c.id} convite={c} lados={lados} />
               ))}
-            </div>
-            {visiveis.map((c) => (
-              <CartaoConvite key={c.id} convite={c} lados={lados} />
-            ))}
-          </form>
-        )}
-      </div>
+            </form>
+          )}
+        </div>
 
-      <aside className="flex flex-col gap-4">
-        <Cartao className="lg:sticky lg:top-6">
-          <p className="mb-4 font-serif text-xl">Adicionar convite</p>
-          <FormNovoConvite rotulosLado={lados} grupos={gruposParaSugerir(convites)} />
-        </Cartao>
-      </aside>
-    </div>
+        <aside className="flex flex-col gap-4">
+          <Cartao className="lg:sticky lg:top-6">
+            <p className="mb-4 font-serif text-xl">Adicionar convite</p>
+            <FormNovoConvite rotulosLado={lados} grupos={gruposParaSugerir(convites)} />
+          </Cartao>
+        </aside>
+      </div>
+    </>
+  );
+}
+
+/**
+ * Versão impressa para conferência à mão: o que os filtros mostram, por convite, com um quadradinho para marcar,
+ * contato e observações. Só aparece no papel (o resto da página é print:hidden).
+ */
+function ListaImpressa({
+  nome,
+  convites,
+  lados,
+  filtro,
+}: {
+  nome: string;
+  convites: ConviteFamilia[];
+  lados: Record<Lado, string>;
+  filtro: string;
+}) {
+  const c = contar(convites);
+  let n = 0;
+  return (
+    <article className="hidden text-[11px] leading-snug print:block">
+      <p className="text-[10px] uppercase tracking-[0.2em]">Lista de convidados</p>
+      <h1 className="font-serif text-2xl">{nome}</h1>
+      <p className="mt-1">
+        Impressa em {dataPorExtenso(hojeSP())}
+        {filtro && ` · Filtros: ${filtro}`}
+      </p>
+      <p className="mt-1">
+        {pluralizar(c.pessoas, "pessoa", "pessoas")} em {pluralizar(c.convites, "convite", "convites")} ·{" "}
+        {c.confirmados} confirmados · {c.pendentes} pendentes · {c.recusados} {c.recusados === 1 ? "não vai" : "não vão"} · {c.criancas + c.bebes} crianças e
+        bebês
+      </p>
+      {convites.length === 0 ? (
+        <p className="mt-4">Ninguém nesta lista.</p>
+      ) : (
+        <table className="mt-4 w-full border-collapse text-left">
+          <thead>
+            <tr className="border-b border-black">
+              <th className="w-5 py-1" aria-label="Conferido" />
+              <th className="w-6 py-1 pr-2 text-right font-normal">#</th>
+              <th className="py-1 pr-2 font-normal">Nome</th>
+              <th className="py-1 pr-2 font-normal">Faixa</th>
+              <th className="py-1 pr-2 font-normal">Confirmação</th>
+              <th className="py-1 pr-2 font-normal">Telefone</th>
+              <th className="py-1 font-normal">Observações</th>
+            </tr>
+          </thead>
+          {convites.map((cv) => (
+            <tbody key={cv.id} className="break-inside-avoid">
+              <tr>
+                <td colSpan={7} className="pt-2.5 pb-0.5 font-semibold">
+                  {cv.nome}
+                  <span className="font-normal">
+                    {" "}
+                    · {lados[cv.lado]}
+                    {cv.grupo && ` · ${cv.grupo}`}
+                  </span>
+                </td>
+              </tr>
+              {cv.pessoas.map((p) => {
+                n++;
+                const obs = [
+                  ...p.papeis.map((papel) => PAPEIS[papel].rotulo.toLowerCase()),
+                  p.restricaoAlimentar && `restrição: ${p.restricaoAlimentar}`,
+                  p.precisaTransporte && "transporte",
+                  p.precisaHospedagem && "hospedagem",
+                  p.observacao,
+                ].filter(Boolean);
+                return (
+                  <tr key={p.id} className="border-b border-black/20 align-top">
+                    <td className="py-1">
+                      <span className="inline-block size-3 border border-black" />
+                    </td>
+                    <td className="py-1 pr-2 text-right tabular-nums">{n}</td>
+                    <td className="py-1 pr-2">{p.nome}</td>
+                    <td className="py-1 pr-2">{FAIXAS[p.faixa].curto}</td>
+                    <td className="py-1 pr-2">{CONFIRMACOES[p.confirmacao].rotulo}</td>
+                    <td className="py-1 pr-2 whitespace-nowrap">{p.telefone}</td>
+                    <td className="py-1">{obs.join(" · ")}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          ))}
+        </table>
+      )}
+      <p className="mt-6">Conferida por: ______________________________ em ____/____/______</p>
+    </article>
   );
 }
 
