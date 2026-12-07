@@ -61,6 +61,7 @@ Resend. Variáveis só no ambiente **Production**; os previews ficam sem banco e
 | `NEXT_PUBLIC_SITE_URL` | `https://nossodia.mhdn.com.br` |
 | `RESEND_API_KEY` | chave do Resend (**secreta**) |
 | `EMAIL_REMETENTE` | `Nosso Dia <nao-responda@...>`, num domínio verificado no Resend |
+| `BLOB_READ_WRITE_TOKEN` | criada ao ligar um store **privado** da Vercel Blob ao projeto (**secreta**) |
 
 Nenhuma chave secreta vai em `NEXT_PUBLIC_*`: essas são embutidas no JavaScript do navegador.
 
@@ -115,6 +116,10 @@ src/
     estilo-dados.ts    catálogo de tags, respostas do casal e referências
     orcamento.ts       categorias do orçamento, distribuição sugerida e prioridades (puro, com testes)
     orcamento-dados.ts planejado × contratado × restante por categoria
+    contrato.ts        checklist de cláusulas por categoria, tipos e nomes de arquivo (puro, com testes)
+    contrato-dados.ts  arquivos e revisão do contrato de um fornecedor
+    armazenamento.ts   arquivos na Vercel Blob privada (ou em .dados/arquivos no desenvolvimento)
+    arquivos-acesso.ts quem pode enviar para qual pasta (rotas de arquivo)
     datas.ts           datas em America/Sao_Paulo
     formato.ts         dinheiro em centavos, parse de formulários
     rotulos.ts         categorias, grupos, UFs
@@ -180,6 +185,12 @@ src/
   tags automáticas.
 - **Calculadora sem nada gravado além dos ajustes.** As quantidades são sempre calculadas da lista atual
   (`src/lib/calculadora.ts`); `calculadora_parametros` guarda só o que o casal mudou, e sem linha valem os padrões.
+- **Arquivos privados, servidos só pelo app.** Contratos e propostas ficam num store privado da Vercel Blob. O
+  navegador envia direto para a Blob (sem o limite de 4,5 MB das funções) com uma autorização de
+  `/api/arquivos/upload`, que confere a sessão e a pasta do fornecedor; depois a action `registrarArquivo` confere
+  tamanho e tipo no próprio armazenamento e grava o registro (`arquivos`, com RLS). O download é sempre por
+  `/api/arquivos/[id]`, que lê o registro como o usuário. Sem `BLOB_READ_WRITE_TOKEN`, o desenvolvimento usa
+  `.dados/arquivos` e a produção desliga o envio.
 - **Migrations são imutáveis depois de aplicadas.** Para mudar algo, crie uma migration nova; o `db:migrate`
   recusa rodar se uma já aplicada foi editada.
 - **Tipos gerados do banco** (`npm run db:types`): datas como `"YYYY-MM-DD"`, timestamps como texto ISO e
