@@ -7,6 +7,7 @@ import { listarMusicas, type Musica } from "@/lib/musica-dados";
 import { excluirMusica, moverMusica } from "./actions";
 import { BotaoImprimir, FormMusica } from "./form-musica";
 import { FormAcao } from "@/components/form-acao";
+import { CartaoAdicionar } from "@/components/cartao-adicionar";
 
 export const metadata: Metadata = { title: "Música" };
 
@@ -51,11 +52,10 @@ async function Conteudo() {
             </Cartao>
           ))}
         </div>
-        <aside className="flex flex-col gap-4">
-          <Cartao className="lg:sticky lg:top-6">
-            <p className="mb-4 font-serif text-xl">Adicionar música</p>
+        <aside className="order-first flex flex-col gap-4 lg:order-none">
+          <CartaoAdicionar titulo="Adicionar música">
             <FormMusica />
-          </Cartao>
+          </CartaoAdicionar>
           <BotaoImprimir desabilitado={comMusica.length === 0} />
         </aside>
       </div>

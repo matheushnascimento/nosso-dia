@@ -8,6 +8,7 @@ import { carregarEstilo, listarReferencias, type Referencia } from "@/lib/estilo
 import { CATEGORIAS_FORNECEDOR, type CategoriaFornecedor } from "@/lib/rotulos";
 import { FormEstilo } from "./form-estilo";
 import { ExcluirReferencia, FormReferencia } from "./referencias";
+import { CartaoAdicionar } from "@/components/cartao-adicionar";
 
 export const metadata: Metadata = { title: "Estilo e formato" };
 
@@ -44,8 +45,9 @@ async function Conteudo() {
   const ordem = Object.keys(CATEGORIAS_FORNECEDOR) as CategoriaFornecedor[];
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
-      <Cartao>
+    <div className="grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
+      {/* no celular: adicionar referência, questionário, referências; no computador: questionário à esquerda */}
+      <Cartao className="lg:col-start-1 lg:row-span-2 lg:row-start-1">
         <p className="mb-4 text-sm text-tinta-suave">
           {naLista > 0 ? (
             <>
@@ -66,12 +68,14 @@ async function Conteudo() {
         <FormEstilo opcoes={estilo.opcoes} respostas={estilo.respostas} />
       </Cartao>
 
-      <aside className="flex flex-col gap-6">
-        <Cartao>
-          <p className="mb-1 font-serif text-xl">Referências</p>
-          <p className="mb-4 text-sm text-tinta-suave">Links de inspiração (Pinterest, Instagram, sites) para mostrar aos fornecedores.</p>
+      <div className="order-first lg:order-none lg:col-start-2 lg:row-start-1">
+        <CartaoAdicionar titulo="Adicionar referência">
+          <p className="mb-4 -mt-2 text-sm text-tinta-suave">Links de inspiração (Pinterest, Instagram, sites) para mostrar aos fornecedores.</p>
           <FormReferencia />
-        </Cartao>
+        </CartaoAdicionar>
+      </div>
+
+      <aside className="flex flex-col gap-6 lg:col-start-2 lg:row-start-2">
         {ordem
           .filter((c) => porCategoria.has(c))
           .map((c) => (

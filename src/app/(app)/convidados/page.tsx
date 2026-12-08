@@ -28,6 +28,7 @@ import { pluralizar } from "@/lib/formato";
 import { definirConfirmacao } from "./actions";
 import { FormNovoConvite } from "./form-convidados";
 import { FormAcao } from "@/components/form-acao";
+import { CartaoAdicionar } from "@/components/cartao-adicionar";
 
 export const metadata: Metadata = { title: "Convidados" };
 
@@ -107,11 +108,10 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/convidados
           )}
         </div>
 
-        <aside className="flex flex-col gap-4">
-          <Cartao className="lg:sticky lg:top-6">
-            <p className="mb-4 font-serif text-xl">Adicionar convite</p>
+        <aside className="order-first flex flex-col gap-4 lg:order-none">
+          <CartaoAdicionar titulo="Adicionar convite">
             <FormNovoConvite rotulosLado={lados} grupos={gruposParaSugerir(convites)} />
-          </Cartao>
+          </CartaoAdicionar>
         </aside>
       </div>
     </>

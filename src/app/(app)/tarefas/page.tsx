@@ -9,6 +9,7 @@ import type { Tarefa } from "@/lib/tarefas";
 import { listarSubitens, listarTarefas } from "@/lib/tarefas";
 import { FormNovaTarefa } from "./form-tarefa";
 import { ItemTarefa } from "./item-tarefa";
+import { CartaoAdicionar } from "@/components/cartao-adicionar";
 
 export const metadata: Metadata = { title: "Tarefas" };
 
@@ -164,11 +165,10 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/tarefas">[
         })}
       </div>
 
-      <aside>
-        <Cartao className="lg:sticky lg:top-6">
-          <p className="mb-4 font-serif text-xl">Nova tarefa</p>
+      <aside className="order-first lg:order-none">
+        <CartaoAdicionar titulo="Nova tarefa">
           <FormNovaTarefa membros={membros} temData={Boolean(ctx.evento.data)} />
-        </Cartao>
+        </CartaoAdicionar>
       </aside>
     </div>
   );
