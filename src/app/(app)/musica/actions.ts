@@ -1,5 +1,6 @@
 "use server";
 
+import { sql } from "kysely";
 import { refresh } from "next/cache";
 import { consultar, requireEvento } from "@/lib/dal";
 import { mensagemDeErro, type EstadoForm } from "@/lib/erros";
@@ -97,9 +98,10 @@ export async function moverMusica(fd: FormData) {
       const j = paraCima ? i - 1 : i + 1;
       if (i < 0 || j < 0 || j >= lista.length) return;
       [lista[i], lista[j]] = [lista[j], lista[i]];
-      for (const [pos, m] of lista.entries()) {
-        await trx.updateTable("musicas").set({ ordem: pos + 1 }).where("id", "=", m.id).execute();
-      }
+      // uma atualização só: posição = ordem no array (1..n)
+      await sql`update public.musicas m set ordem = v.pos
+                  from unnest(${lista.map((m) => m.id)}::uuid[]) with ordinality as v(id, pos)
+                 where m.id = v.id and m.evento_id = ${ctx.evento.id}`.execute(trx);
     });
   } catch (e) {
     console.error("[nosso-dia] moverMusica:", e);

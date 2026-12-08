@@ -65,10 +65,12 @@ export function compararTarefas(a: Tarefa, b: Tarefa): number {
   return a.ordem - b.ordem;
 }
 
-export async function listarTarefas(ctx: ContextoComEvento): Promise<Tarefa[]> {
-  const linhas = await consultar(ctx, (trx) =>
-    trx.selectFrom("tarefas_com_prazo").selectAll().where("evento_id", "=", ctx.evento.id).execute(),
-  );
+export async function listarTarefas(ctx: ContextoComEvento, filtro: { categoria?: string } = {}): Promise<Tarefa[]> {
+  const linhas = await consultar(ctx, (trx) => {
+    let q = trx.selectFrom("tarefas_com_prazo").selectAll().where("evento_id", "=", ctx.evento.id);
+    if (filtro.categoria) q = q.where("categoria", "=", filtro.categoria);
+    return q.execute();
+  });
   return linhas.map(normalizar).sort(compararTarefas);
 }
 

@@ -149,7 +149,7 @@ function LinhaTraje({ m }: { m: MembroCortejo }) {
       <span className={cx("font-medium", m.recusou && "text-tinta-suave line-through")} title={m.recusou ? "Marcado como “não vai”" : undefined}>
         {m.nome}
       </span>
-      <span className="flex shrink-0 flex-wrap overflow-hidden rounded-full border border-linha text-xs" role="group" aria-label={`Traje de ${m.nome}`}>
+      <span className="seg-grupo flex-wrap" role="group" aria-label={`Traje de ${m.nome}`}>
         {(Object.keys(SITUACOES_TRAJE) as SituacaoTraje[]).map((s) => {
           const ativo = m.traje === s;
           return (
@@ -158,10 +158,7 @@ function LinhaTraje({ m }: { m: MembroCortejo }) {
               name="linha"
               value={`${m.pessoaId}:${m.papel}:${s}`}
               aria-pressed={ativo}
-              className={cx(
-                "px-2.5 py-1.5 transition",
-                ativo ? (s === "provou" ? "bg-salvia-claro text-salvia" : s === "pendente" ? "bg-linha/60 text-tinta" : "bg-rose-claro text-rose") : "text-tinta-suave hover:bg-linha/40",
-              )}
+              className={s === "provou" ? "seg seg-ok" : s === "pendente" ? "seg" : "seg seg-atencao"}
             >
               {SITUACOES_TRAJE[s].rotulo}
             </button>

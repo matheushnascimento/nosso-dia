@@ -1,5 +1,6 @@
 "use server";
 
+import { sql } from "kysely";
 import { refresh } from "next/cache";
 import { ehPapelCortejo, ehSituacaoTraje, ordenar, type SituacaoTraje } from "@/lib/cortejo";
 import { carregarCortejo } from "@/lib/cortejo-dados";
@@ -92,17 +93,13 @@ export async function moverEntrada(fd: FormData) {
     const j = paraCima ? i - 1 : i + 1;
     if (i < 0 || j < 0 || j >= lista.length) return;
     [lista[i], lista[j]] = [lista[j], lista[i]];
-    await consultar(ctx, async (trx) => {
-      for (const [pos, m] of lista.entries()) {
-        await trx
-          .updateTable("pessoa_papeis")
-          .set({ ordem: pos + 1 })
-          .where("evento_id", "=", ctx.evento.id)
-          .where("pessoa_id", "=", m.pessoaId)
-          .where("papel", "=", m.papel)
-          .execute();
-      }
-    });
+    // uma atualização só: posição = ordem no array (1..n)
+    await consultar(ctx, (trx) =>
+      sql`update public.pessoa_papeis pp set ordem = v.pos
+            from unnest(${lista.map((m) => m.pessoaId)}::uuid[], ${lista.map((m) => m.papel)}::text[])
+                 with ordinality as v(pessoa_id, papel, pos)
+           where pp.pessoa_id = v.pessoa_id and pp.papel = v.papel and pp.evento_id = ${ctx.evento.id}`.execute(trx),
+    );
   } catch (e) {
     console.error("[nosso-dia] moverEntrada:", e);
   }

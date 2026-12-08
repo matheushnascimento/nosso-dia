@@ -48,3 +48,45 @@ details > summary {
 details > summary::-webkit-details-marker {
   display: none;
 }
+
+/*
+ * Classes curtas para controles que se repetem centenas de vezes numa página (confirmação de cada convidado,
+ * marcadores de tarefas e itens). Cada lista de classes do Tailwind vai duas vezes para o navegador (HTML e
+ * payload do React), então numa lista de 180 convidados a diferença passa de 100 KB.
+ */
+@layer components {
+  /* grupo de botões de estado (confirmação, traje): aria-pressed marca o ativo */
+  .seg-grupo {
+    @apply flex shrink-0 overflow-hidden rounded-full border border-linha text-xs;
+  }
+  .seg {
+    @apply px-3 py-1.5 text-tinta-suave transition hover:bg-linha/40;
+  }
+  .seg[aria-pressed="true"] {
+    @apply bg-linha/60 text-tinta;
+  }
+  .seg.seg-ok[aria-pressed="true"] {
+    @apply bg-salvia-claro text-salvia;
+  }
+  .seg.seg-atencao[aria-pressed="true"] {
+    @apply bg-rose-claro text-rose;
+  }
+  .seg.seg-nao[aria-pressed="true"] {
+    @apply bg-alerta-claro text-alerta;
+  }
+
+  /* marcador redondo da tarefa e quadrado do item; data-feito="1" quando concluído */
+  .marca-tarefa {
+    @apply mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border border-tinta/30 transition hover:border-salvia hover:bg-salvia-claro;
+  }
+  .marca-item {
+    @apply flex size-4 shrink-0 items-center justify-center rounded border border-tinta/30 bg-cartao transition hover:border-salvia;
+  }
+  .marca-tarefa[data-feito="1"],
+  .marca-item[data-feito="1"] {
+    @apply border-salvia bg-salvia text-white hover:bg-salvia;
+  }
+  .remover-item {
+    @apply rounded px-1 text-tinta-suave opacity-60 hover:text-alerta hover:opacity-100 sm:opacity-0 sm:group-hover/item:opacity-100 sm:focus:opacity-100;
+  }
+}

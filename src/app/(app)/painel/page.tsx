@@ -7,8 +7,7 @@ import { BotaoLink, Cartao, Esqueleto, Subtitulo } from "@/components/ui";
 import { getMembros, requireEvento } from "@/lib/dal";
 import { dataPorExtenso, diasEntre, hojeSP, horario, mesPorExtenso } from "@/lib/datas";
 import { formatarBRL, pluralizar } from "@/lib/formato";
-import { contar } from "@/lib/convidados";
-import { listarConvites } from "@/lib/convidados-dados";
+import { contarConvidados } from "@/lib/convidados-dados";
 import { carregarEstilo } from "@/lib/estilo-dados";
 import { carregarOrcamento } from "@/lib/orcamento-dados";
 import { listarPacotes } from "@/lib/pacotes";
@@ -47,13 +46,12 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/painel">["
     listarPacotes(ctx),
     searchParams,
   ]);
-  const [votos, orcamento, estilo, convites] = await Promise.all([
+  const [votos, orcamento, estilo, convidados] = await Promise.all([
     statusVotos(ctx, membros),
     carregarOrcamento(ctx),
     carregarEstilo(ctx),
-    listarConvites(ctx),
+    contarConvidados(ctx),
   ]);
-  const convidados = contar(convites);
   // Decisões pendentes que destravam checklists (ex.: tipo de cerimônia)
   const decisoes = pacotes.escolhas.filter((g) => !g.escolhido);
   const { evento } = ctx;

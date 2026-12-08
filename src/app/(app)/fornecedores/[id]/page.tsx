@@ -273,7 +273,7 @@ async function QuantidadesDaCategoria({ grupo }: { grupo: GrupoItens }) {
 
 async function TarefasDaCategoria({ categoria }: { categoria: Fornecedor["categoria"] }) {
   const ctx = await requireEvento();
-  const tarefas = (await listarTarefas(ctx)).filter((t) => t.categoria === categoria);
+  const tarefas = await listarTarefas(ctx, { categoria });
   const hoje = hojeSP();
   return (
     <Cartao>
