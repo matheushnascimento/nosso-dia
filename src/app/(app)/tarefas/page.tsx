@@ -135,7 +135,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/tarefas">[
           );
           const cabecalho = (
             <span className="flex items-baseline gap-2">
-              <span className={cx("font-serif text-xl", g.tom === "alerta" && "text-alerta", g.tom === "destaque" && "text-rose")}>
+              <span className={cx("font-serif text-xl", g.tom === "alerta" && "text-alerta", g.tom === "destaque" && "text-rose-texto")}>
                 {g.titulo}
               </span>
               <span className="text-sm text-tinta-suave">{lista.length}</span>

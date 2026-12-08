@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 import { consultar, requireEvento } from "@/lib/dal";
-import { mensagemDeErro, semDerrubar, type EstadoForm } from "@/lib/erros";
+import { mensagemDeErro, type EstadoForm, tentar, type ResultadoAcao, camposDe } from "@/lib/erros";
 import { parseInteiro, texto } from "@/lib/formato";
 import { CATEGORIAS } from "@/lib/rotulos";
 
@@ -41,10 +41,11 @@ function lerPrazo(fd: FormData): { offset_dias: number | null; prazo_fixo: strin
 
 export async function criarTarefa(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
   const ctx = await requireEvento();
+  const campos = camposDe(fd, ["titulo", "categoria", "responsavel", "modo_prazo", "dias_antes", "prazo_fixo", "descricao"]);
   const titulo = texto(fd, "titulo");
-  if (!titulo) return { erro: "Dê um nome para a tarefa." };
+  if (!titulo) return { erro: "Dê um nome para a tarefa.", campos };
   const prazo = lerPrazo(fd);
-  if ("erro" in prazo) return { erro: prazo.erro };
+  if ("erro" in prazo) return { erro: prazo.erro, campos };
 
   try {
     await consultar(ctx, (trx) =>
@@ -62,18 +63,18 @@ export async function criarTarefa(_: EstadoForm, fd: FormData): Promise<EstadoFo
         .execute(),
     );
   } catch (e) {
-    return { erro: mensagemDeErro(e, "Não foi possível criar a tarefa.") };
+    return { erro: mensagemDeErro(e, "Não foi possível criar a tarefa."), campos };
   }
 
   refresh();
   return { ok: `“${titulo}” adicionada.` };
 }
 
-export async function alternarTarefa(fd: FormData) {
+export async function alternarTarefa(fd: FormData): Promise<ResultadoAcao> {
   const ctx = await requireEvento();
   const id = texto(fd, "id");
   const concluir = texto(fd, "concluir") === "1";
-  await semDerrubar("alternarTarefa", () =>
+  const r = await tentar("alternarTarefa", () =>
     consultar(ctx, (trx) =>
       trx
         .updateTable("tarefas")
@@ -84,17 +85,20 @@ export async function alternarTarefa(fd: FormData) {
     ),
   );
   refresh();
+  return r;
 }
+
 
 export async function editarTarefa(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
   const ctx = await requireEvento();
+  const campos = camposDe(fd, ["titulo", "categoria", "responsavel", "prazo_fixo", "descricao"]);
   const id = texto(fd, "id");
   const titulo = texto(fd, "titulo");
-  if (!titulo) return { erro: "A tarefa precisa de um nome." };
+  if (!titulo) return { erro: "A tarefa precisa de um nome.", campos };
 
   // Prazo fixo vazio = volta a acompanhar a data do casamento.
   const prazoFixo = texto(fd, "prazo_fixo");
-  if (prazoFixo && !/^\d{4}-\d{2}-\d{2}$/.test(prazoFixo)) return { erro: "Data de prazo inválida." };
+  if (prazoFixo && !/^\d{4}-\d{2}-\d{2}$/.test(prazoFixo)) return { erro: "Data de prazo inválida.", campos };
 
   try {
     await consultar(ctx, (trx) =>
@@ -112,45 +116,49 @@ export async function editarTarefa(_: EstadoForm, fd: FormData): Promise<EstadoF
         .execute(),
     );
   } catch (e) {
-    return { erro: mensagemDeErro(e, "Não foi possível salvar.") };
+    return { erro: mensagemDeErro(e, "Não foi possível salvar."), campos };
   }
 
   refresh();
   return { ok: "Salvo." };
 }
 
-export async function excluirTarefa(fd: FormData) {
+export async function excluirTarefa(fd: FormData): Promise<ResultadoAcao> {
   const ctx = await requireEvento();
-  await semDerrubar("excluirTarefa", () =>
+  const r = await tentar("excluirTarefa", () =>
     consultar(ctx, (trx) =>
       trx.deleteFrom("tarefas").where("id", "=", texto(fd, "id")).where("evento_id", "=", ctx.evento.id).execute(),
     ),
   );
   refresh();
+  return r;
 }
+
 
 // ---------------------------------------------------------------------------
 // Subitens. O RLS (eh_membro_tarefa) garante o acesso; a action confere de novo
 // que a tarefa é do casamento antes de inserir.
 // ---------------------------------------------------------------------------
 
-export async function alternarSubitem(fd: FormData) {
+export async function alternarSubitem(fd: FormData): Promise<ResultadoAcao> {
   const ctx = await requireEvento();
-  await semDerrubar("alternarSubitem", () =>
+  const r = await tentar("alternarSubitem", () =>
     consultar(ctx, (trx) =>
       trx.updateTable("tarefa_subitens").set({ feito: texto(fd, "feito") === "1" }).where("id", "=", texto(fd, "id")).execute(),
     ),
   );
   refresh();
+  return r;
 }
 
-export async function adicionarSubitem(fd: FormData) {
+
+export async function adicionarSubitem(fd: FormData): Promise<ResultadoAcao> {
   const ctx = await requireEvento();
   const tarefaId = texto(fd, "tarefa_id");
   const novo = texto(fd, "texto").slice(0, 200);
-  if (!novo) return;
+  if (!novo) return {};
 
-  await semDerrubar("adicionarSubitem", () =>
+  const r = await tentar("adicionarSubitem", () =>
     consultar(ctx, async (trx) => {
       const tarefa = await trx
         .selectFrom("tarefas")
@@ -163,12 +171,16 @@ export async function adicionarSubitem(fd: FormData) {
     }),
   );
   refresh();
+  return r;
 }
 
-export async function excluirSubitem(fd: FormData) {
+
+export async function excluirSubitem(fd: FormData): Promise<ResultadoAcao> {
   const ctx = await requireEvento();
-  await semDerrubar("excluirSubitem", () =>
+  const r = await tentar("excluirSubitem", () =>
     consultar(ctx, (trx) => trx.deleteFrom("tarefa_subitens").where("id", "=", texto(fd, "id")).execute()),
   );
   refresh();
+  return r;
 }
+

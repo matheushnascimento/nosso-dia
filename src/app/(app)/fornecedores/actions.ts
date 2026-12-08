@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { apagarArquivos } from "@/lib/armazenamento";
 import { consultar, requireEvento } from "@/lib/dal";
 import { detalhesDigitados, lerDetalhes, type Detalhes, type ValoresDetalhes } from "@/lib/campos-fornecedor";
-import { mensagemDeErro, type EstadoForm } from "@/lib/erros";
+import { mensagemDeErro, type EstadoForm, falha, type ResultadoAcao } from "@/lib/erros";
 import { parseBRL, texto } from "@/lib/formato";
 import { ehCategoriaFornecedor, ehStatusFornecedor, type CategoriaFornecedor, type StatusFornecedor } from "@/lib/rotulos";
 
@@ -167,7 +167,7 @@ export async function editarFornecedor(_: EstadoFornecedor, fd: FormData): Promi
   return { ok: "Salvo." };
 }
 
-export async function excluirFornecedor(fd: FormData) {
+export async function excluirFornecedor(fd: FormData): Promise<ResultadoAcao> {
   const ctx = await requireEvento();
   try {
     // os registros dos arquivos saem em cascata; os arquivos em si, apagados do armazenamento depois
@@ -183,7 +183,7 @@ export async function excluirFornecedor(fd: FormData) {
     });
     await apagarArquivos(caminhos);
   } catch (e) {
-    console.error("[nosso-dia] excluirFornecedor:", e);
+    return falha("excluirFornecedor", e);
   }
   redirect("/fornecedores");
 }

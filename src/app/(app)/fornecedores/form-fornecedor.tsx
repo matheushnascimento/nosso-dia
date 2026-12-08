@@ -7,6 +7,7 @@ import { camposDa, nomeCampo, type CampoDef, type ValoresDetalhes } from "@/lib/
 import { ESTADO_INICIAL } from "@/lib/erros";
 import { CATEGORIAS_FORNECEDOR, STATUS_FORNECEDOR, type CategoriaFornecedor } from "@/lib/rotulos";
 import { criarFornecedor, editarFornecedor, excluirFornecedor, type EstadoFornecedor } from "./actions";
+import { FormAcao } from "@/components/form-acao";
 
 /** Valores iniciais do formulário, já como texto (valores em R$ formatados para edição). */
 export type ValoresForm = {
@@ -220,7 +221,7 @@ export function ExcluirFornecedor({ id, nome }: { id: string; nome: string }) {
     );
   }
   return (
-    <form action={excluirFornecedor} className="flex flex-wrap items-center gap-2" role="alert">
+    <FormAcao acao={excluirFornecedor} className="flex flex-wrap items-center gap-2" role="alert">
       <input type="hidden" name="id" value={id} />
       <span className="text-sm">Excluir “{nome}”? Isso não tem volta.</span>
       <BotaoEnviar variante="perigo" pendente="Excluindo…">
@@ -229,6 +230,6 @@ export function ExcluirFornecedor({ id, nome }: { id: string; nome: string }) {
       <Botao type="button" variante="fantasma" onClick={() => setConfirmando(false)}>
         Cancelar
       </Botao>
-    </form>
+    </FormAcao>
   );
 }

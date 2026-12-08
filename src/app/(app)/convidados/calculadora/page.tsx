@@ -14,9 +14,6 @@ export const metadata: Metadata = { title: "Calculadora" };
 export default function PaginaCalculadora() {
   return (
     <div className="flex flex-col gap-6">
-      <Link href="/convidados" className="text-sm text-tinta-suave hover:text-tinta">
-        ← Convidados
-      </Link>
       <div>
         <Titulo>Calculadora</Titulo>
         <p className="mt-2 max-w-2xl text-tinta-suave">

@@ -11,7 +11,7 @@ export async function ConteudoDoGuia({ params }: Pick<PageProps<"/guias/[slug]">
 
   return (
     <article>
-      <p className="mb-3 text-sm uppercase tracking-[0.2em] text-rose">Guia</p>
+      <p className="mb-3 text-sm uppercase tracking-[0.2em] text-rose-texto">Guia</p>
       <h1 className="font-serif text-4xl font-medium leading-tight sm:text-5xl">{guia.titulo}</h1>
       <p className="mt-3 text-lg text-tinta-suave">{guia.resumo}</p>
 

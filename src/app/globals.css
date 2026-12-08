@@ -13,6 +13,9 @@
   --salvia: #6e8268;
   --salvia-claro: #e6ece3;
   --alerta: #a5432f;
+  /* versões para TEXTO (contraste de pelo menos 4,5:1 no branco, no papel e nos fundos claros) */
+  --rose-texto: #8c5b52;
+  --salvia-texto: #5d6e58;
   --alerta-claro: #f8e4df;
 }
 
@@ -27,6 +30,8 @@
   --color-salvia: var(--salvia);
   --color-salvia-claro: var(--salvia-claro);
   --color-alerta: var(--alerta);
+  --color-rose-texto: var(--rose-texto);
+  --color-salvia-texto: var(--salvia-texto);
   --color-alerta-claro: var(--alerta-claro);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-cormorant), ui-serif, Georgia, serif;
@@ -66,10 +71,10 @@ details > summary::-webkit-details-marker {
     @apply bg-linha/60 text-tinta;
   }
   .seg.seg-ok[aria-pressed="true"] {
-    @apply bg-salvia-claro text-salvia;
+    @apply bg-salvia-claro text-salvia-texto;
   }
   .seg.seg-atencao[aria-pressed="true"] {
-    @apply bg-rose-claro text-rose;
+    @apply bg-rose-claro text-rose-texto;
   }
   .seg.seg-nao[aria-pressed="true"] {
     @apply bg-alerta-claro text-alerta;
@@ -89,4 +94,12 @@ details > summary::-webkit-details-marker {
   .remover-item {
     @apply rounded px-1 text-tinta-suave opacity-60 hover:text-alerta hover:opacity-100 sm:opacity-0 sm:group-hover/item:opacity-100 sm:focus:opacity-100;
   }
+}
+
+/* Enquanto uma ação de um clique roda (FormAcao): botões desabilitados ficam esmaecidos. */
+form[aria-busy="true"] {
+  cursor: progress;
+}
+form[aria-busy="true"] button:disabled {
+  opacity: 0.5;
 }

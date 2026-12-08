@@ -5,7 +5,7 @@ import { apagarArquivos, conferirArquivo } from "@/lib/armazenamento";
 import { caminhoPermitido } from "@/lib/arquivos-acesso";
 import { LIMITE_ARQUIVO, MIMES_ACEITOS, ehItemDoContrato, ehTipoArquivo } from "@/lib/contrato";
 import { consultar, requireEvento } from "@/lib/dal";
-import { mensagemDeErro, type EstadoForm } from "@/lib/erros";
+import { mensagemDeErro, type EstadoForm, falha, type ResultadoAcao } from "@/lib/erros";
 import { obterFornecedor } from "@/lib/fornecedores";
 import { texto } from "@/lib/formato";
 
@@ -51,28 +51,30 @@ export async function registrarArquivo(dados: { fornecedorId: string; caminho: s
   return { ok: `“${nome}” anexado.` };
 }
 
-export async function excluirArquivo(fd: FormData) {
+export async function excluirArquivo(fd: FormData): Promise<ResultadoAcao> {
   const ctx = await requireEvento();
   const id = texto(fd, "id");
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return;
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return {};
   try {
     const apagado = await consultar(ctx, (trx) =>
       trx.deleteFrom("arquivos").where("id", "=", id).where("evento_id", "=", ctx.evento.id).returning("caminho").executeTakeFirst(),
     );
     if (apagado) await apagarArquivos([apagado.caminho]);
   } catch (e) {
-    console.error("[nosso-dia] excluirArquivo:", e);
+    return falha("excluirArquivo", e);
   }
   refresh();
+  return {};
 }
 
+
 /** Marca ou desmarca um item do checklist de cláusulas. */
-export async function alternarItemContrato(fd: FormData) {
+export async function alternarItemContrato(fd: FormData): Promise<ResultadoAcao> {
   const ctx = await requireEvento();
   const fornecedorId = texto(fd, "fornecedor");
   const item = texto(fd, "item");
   const f = await obterFornecedor(ctx, fornecedorId);
-  if (!f || !ehItemDoContrato(f.categoria, item)) return;
+  if (!f || !ehItemDoContrato(f.categoria, item)) return {};
   try {
     await consultar(ctx, async (trx) => {
       const apagado = await trx
@@ -86,7 +88,9 @@ export async function alternarItemContrato(fd: FormData) {
       }
     });
   } catch (e) {
-    console.error("[nosso-dia] alternarItemContrato:", e);
+    return falha("alternarItemContrato", e);
   }
   refresh();
+  return {};
 }
+

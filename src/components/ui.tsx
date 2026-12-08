@@ -70,18 +70,26 @@ export function Campo({
 }
 
 export const classeInput =
-  "w-full rounded-xl border border-linha bg-cartao px-3.5 py-2.5 text-base text-tinta placeholder:text-tinta-suave/70 focus:border-rose focus:outline-none sm:text-sm";
+  "rounded-xl border border-linha bg-cartao px-3.5 py-2.5 text-base text-tinta placeholder:text-tinta-suave/70 focus:border-rose focus:outline-none sm:text-sm";
+
+/**
+ * Campos ocupam a largura toda, a não ser que quem usa passe uma largura própria sem prefixo (w-auto, w-24…).
+ * Antes o w-full vinha sempre e ganhava do w-auto (mesma especificidade, ordem do CSS), esticando os filtros.
+ */
+function largura(className: string | undefined): string | false {
+  return !/(^|\s)w-/.test(className ?? "") && "w-full";
+}
 
 export function Entrada({ className, ...props }: ComponentProps<"input">) {
-  return <input className={cx(classeInput, className)} {...props} />;
+  return <input className={cx(classeInput, largura(className), className)} {...props} />;
 }
 
 export function Selecao({ className, ...props }: ComponentProps<"select">) {
-  return <select className={cx(classeInput, "pr-8", className)} {...props} />;
+  return <select className={cx(classeInput, largura(className), "pr-8", className)} {...props} />;
 }
 
 export function AreaTexto({ className, ...props }: ComponentProps<"textarea">) {
-  return <textarea className={cx(classeInput, "min-h-20", className)} {...props} />;
+  return <textarea className={cx(classeInput, largura(className), "min-h-20", className)} {...props} />;
 }
 
 export function Aviso({
@@ -93,7 +101,7 @@ export function Aviso({
 }) {
   const estilos = {
     erro: "bg-alerta-claro text-alerta",
-    ok: "bg-salvia-claro text-salvia",
+    ok: "bg-salvia-claro text-salvia-texto",
     info: "bg-rose-claro text-tinta",
   };
   return (
@@ -114,8 +122,8 @@ export function Selo({
 }) {
   const estilos = {
     neutro: "bg-linha/60 text-tinta-suave",
-    rose: "bg-rose-claro text-rose",
-    salvia: "bg-salvia-claro text-salvia",
+    rose: "bg-rose-claro text-rose-texto",
+    salvia: "bg-salvia-claro text-salvia-texto",
     alerta: "bg-alerta-claro text-alerta",
   };
   return (
@@ -132,7 +140,7 @@ export function Esqueleto({ className }: { className?: string }) {
 export function Logo({ className }: { className?: string }) {
   return (
     <span className={cx("font-serif text-2xl font-medium tracking-tight", className)}>
-      Nosso <span className="italic text-rose">Dia</span>
+      Nosso <span className="italic text-rose-texto">Dia</span>
     </span>
   );
 }

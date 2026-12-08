@@ -3,7 +3,7 @@
 import { sql } from "kysely";
 import { refresh } from "next/cache";
 import { consultar, requireEvento } from "@/lib/dal";
-import { mensagemDeErro, type EstadoForm } from "@/lib/erros";
+import { mensagemDeErro, type EstadoForm, falha, type ResultadoAcao } from "@/lib/erros";
 import { PERGUNTAS, tagsDasRespostas, type Respostas } from "@/lib/estilo";
 import { texto } from "@/lib/formato";
 import { ehCategoriaFornecedor } from "@/lib/rotulos";
@@ -89,14 +89,16 @@ export async function adicionarReferencia(_: EstadoForm, fd: FormData): Promise<
   return { ok: "Referência guardada.", campos: { categoria: campos.categoria } };
 }
 
-export async function excluirReferencia(fd: FormData) {
+export async function excluirReferencia(fd: FormData): Promise<ResultadoAcao> {
   const ctx = await requireEvento();
   try {
     await consultar(ctx, (trx) =>
       trx.deleteFrom("referencias").where("id", "=", texto(fd, "id")).where("evento_id", "=", ctx.evento.id).execute(),
     );
   } catch (e) {
-    console.error("[nosso-dia] excluirReferencia:", e);
+    return falha("excluirReferencia", e);
   }
   refresh();
+  return {};
 }
+

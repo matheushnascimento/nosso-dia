@@ -6,7 +6,7 @@ import { lerData } from "@/lib/campos-evento";
 import { consultar, requireEvento } from "@/lib/dal";
 import { enviarEmailConvite } from "@/lib/email";
 import { SITE_URL } from "@/lib/env";
-import { mensagemDeErro, semDerrubar, type EstadoForm } from "@/lib/erros";
+import { mensagemDeErro, type EstadoForm, tentar, type ResultadoAcao } from "@/lib/erros";
 import { parseBRL, parseInteiro, texto } from "@/lib/formato";
 import { UFS } from "@/lib/rotulos";
 
@@ -142,9 +142,9 @@ export async function convidarParceiro(_: EstadoForm, fd: FormData): Promise<Est
   };
 }
 
-export async function cancelarConvite(fd: FormData) {
+export async function cancelarConvite(fd: FormData): Promise<ResultadoAcao> {
   const ctx = await requireEvento();
-  await semDerrubar("cancelarConvite", () =>
+  const r = await tentar("cancelarConvite", () =>
     consultar(ctx, (trx) =>
       trx
         .updateTable("convites_parceiro")
@@ -155,7 +155,9 @@ export async function cancelarConvite(fd: FormData) {
     ),
   );
   refresh();
+  return r;
 }
+
 
 /**
  * Escolha de checklist num grupo (ex.: tipo de cerimônia).

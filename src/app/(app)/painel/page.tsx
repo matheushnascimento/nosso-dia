@@ -68,7 +68,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/painel">["
   return (
     <div className="flex flex-col gap-6">
       {boasVindas && (
-        <p role="status" className="rounded-2xl bg-salvia-claro px-5 py-4 text-sm text-salvia">
+        <p role="status" className="rounded-2xl bg-salvia-claro px-5 py-4 text-sm text-salvia-texto">
           Tudo pronto! Separamos {pluralizar(total, "tarefa", "tarefas")} para começar. As que já deveriam ter sido
           feitas estão em <strong>Começar agora</strong>, sem culpa.
         </p>
@@ -171,7 +171,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/painel">["
             <>
               <p className="mt-1 font-serif text-4xl">{convidados.pessoas}</p>
               <p className="mt-2 text-sm text-tinta-suave">
-                <span className="text-salvia">{convidados.confirmados} confirmados</span> · {convidados.pendentes} pendentes
+                <span className="text-salvia-texto">{convidados.confirmados} confirmados</span> · {convidados.pendentes} pendentes
               </p>
             </>
           ) : evento.convidados_estimados ? (
@@ -215,7 +215,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/painel">["
                 <span key={v.membro.usuarioId}>
                   {i > 0 && " · "}
                   {v.membro.souEu ? "Seus votos" : "Votos do seu amor"}:{" "}
-                  <span className={v.situacao === "prontos" ? "text-salvia" : undefined}>{ROTULO_SITUACAO[v.situacao]}</span>
+                  <span className={v.situacao === "prontos" ? "text-salvia-texto" : undefined}>{ROTULO_SITUACAO[v.situacao]}</span>
                 </span>
               ))}
             </Link>
@@ -225,7 +225,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/painel">["
 
       {decisoes.map((g) => (
         <Cartao key={g.grupo} className="border-rose/40">
-          <p className="mb-1 text-sm uppercase tracking-[0.2em] text-rose">Decisão</p>
+          <p className="mb-1 text-sm uppercase tracking-[0.2em] text-rose-texto">Decisão</p>
           <p className="mb-4 text-sm text-tinta-suave">
             Escolham para receber as tarefas desse caminho. Dá para mudar depois em Configurações.
           </p>
@@ -241,7 +241,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/painel">["
       {!estilo.respondido && (
         <Cartao className="flex flex-wrap items-center justify-between gap-4 border-rose/40">
           <div>
-            <p className="mb-1 text-sm uppercase tracking-[0.2em] text-rose">Estilo e formato</p>
+            <p className="mb-1 text-sm uppercase tracking-[0.2em] text-rose-texto">Estilo e formato</p>
             <p className="text-sm text-tinta-suave">
               Contem como imaginam o casamento (formato, período, ao ar livre ou não). Algumas respostas trazem tarefas
               próprias para o checklist.

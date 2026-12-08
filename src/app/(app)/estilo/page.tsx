@@ -85,7 +85,7 @@ async function Conteudo() {
                         href={r.url}
                         target="_blank"
                         rel="noopener noreferrer nofollow"
-                        className="block truncate underline-offset-4 hover:text-rose hover:underline"
+                        className="block truncate underline-offset-4 hover:text-rose-texto hover:underline"
                       >
                         {new URL(r.url).hostname.replace(/^www\./, "")}
                         {new URL(r.url).pathname !== "/" && <span className="text-tinta-suave">{new URL(r.url).pathname}</span>}

@@ -33,27 +33,29 @@ function OpcoesCategoria() {
 export function FormNovaTarefa({ membros, temData }: { membros: Membro[]; temData: boolean }) {
   const [estado, acao] = useActionState(criarTarefa, ESTADO_INICIAL);
   const [modo, setModo] = useState<"relativo" | "fixo" | "nenhum">(temData ? "relativo" : "nenhum");
+  // no erro, o que foi digitado volta como padrão (o React limpa o formulário depois da action)
+  const v = (estado.erro && estado.campos) || {};
 
   return (
     <form
       action={acao}
-      // limpa o formulário depois de criar
-      key={estado.ok}
+      // depois de criar, limpa; depois de um erro, remonta com o que foi digitado
+      key={estado.ok ?? JSON.stringify(v)}
       className="flex flex-col gap-4"
     >
       {estado.erro && <Aviso>{estado.erro}</Aviso>}
       {estado.ok && <Aviso tipo="ok">{estado.ok}</Aviso>}
       <Campo rotulo="Tarefa">
-        <Entrada name="titulo" required placeholder="Ex.: Escolher o sabor do bolo" />
+        <Entrada name="titulo" required defaultValue={v.titulo} placeholder="Ex.: Escolher o sabor do bolo" />
       </Campo>
       <div className="grid gap-3 sm:grid-cols-2">
         <Campo rotulo="Categoria">
-          <Selecao name="categoria" defaultValue="outros">
+          <Selecao name="categoria" defaultValue={v.categoria || "outros"}>
             <OpcoesCategoria />
           </Selecao>
         </Campo>
         <Campo rotulo="Responsável">
-          <Selecao name="responsavel" defaultValue="ambos">
+          <Selecao name="responsavel" defaultValue={v.responsavel || "ambos"}>
             <OpcoesResponsavel membros={membros} />
           </Selecao>
         </Campo>
@@ -83,16 +85,16 @@ export function FormNovaTarefa({ membros, temData }: { membros: Membro[]; temDat
         </div>
         {modo === "relativo" && (
           <div className="flex items-center gap-2 text-sm">
-            <Entrada name="dias_antes" type="number" min={0} max={730} defaultValue={30} className="w-24" />
+            <Entrada name="dias_antes" type="number" min={0} max={730} defaultValue={v.dias_antes || 30} aria-label="Dias antes do casamento" className="w-24" />
             dias antes
             {!temData && <span className="text-tinta-suave">(o prazo aparece quando houver data)</span>}
           </div>
         )}
-        {modo === "fixo" && <Entrada name="prazo_fixo" type="date" required className="sm:w-56" />}
+        {modo === "fixo" && <Entrada name="prazo_fixo" type="date" required defaultValue={v.prazo_fixo} aria-label="Data do prazo" className="sm:w-56" />}
       </fieldset>
 
       <Campo rotulo="Notas" dica="Opcional">
-        <AreaTexto name="descricao" rows={2} />
+        <AreaTexto name="descricao" rows={2} defaultValue={v.descricao} />
       </Campo>
       <BotaoEnviar className="self-start">Adicionar tarefa</BotaoEnviar>
     </form>
@@ -101,22 +103,24 @@ export function FormNovaTarefa({ membros, temData }: { membros: Membro[]; temDat
 
 export function FormEditarTarefa({ tarefa: t, membros }: { tarefa: Tarefa; membros: Membro[] }) {
   const [estado, acao] = useActionState(editarTarefa, ESTADO_INICIAL);
+  const salvo = { titulo: t.titulo, categoria: t.categoria, responsavel: t.responsavel ?? "ambos", prazo_fixo: t.prazoFixo ?? "", descricao: t.descricao ?? "" };
+  const v = estado.erro && estado.campos ? { ...salvo, ...estado.campos } : salvo;
   return (
-    <form action={acao} className="flex flex-col gap-3">
+    <form action={acao} key={JSON.stringify(v)} className="flex flex-col gap-3">
       {estado.erro && <Aviso>{estado.erro}</Aviso>}
       {estado.ok && <Aviso tipo="ok">{estado.ok}</Aviso>}
       <input type="hidden" name="id" value={t.id} />
       <Campo rotulo="Tarefa">
-        <Entrada name="titulo" required defaultValue={t.titulo} />
+        <Entrada name="titulo" required defaultValue={v.titulo} />
       </Campo>
       <div className="grid grid-cols-2 gap-2">
         <Campo rotulo="Categoria">
-          <Selecao name="categoria" defaultValue={t.categoria}>
+          <Selecao name="categoria" defaultValue={v.categoria}>
             <OpcoesCategoria />
           </Selecao>
         </Campo>
         <Campo rotulo="Responsável">
-          <Selecao name="responsavel" defaultValue={t.responsavel ?? "ambos"}>
+          <Selecao name="responsavel" defaultValue={v.responsavel}>
             <OpcoesResponsavel membros={membros} />
           </Selecao>
         </Campo>
@@ -129,10 +133,10 @@ export function FormEditarTarefa({ tarefa: t, membros }: { tarefa: Tarefa; membr
             : "Deixe vazio para ficar sem prazo."
         }
       >
-        <Entrada name="prazo_fixo" type="date" defaultValue={t.prazoFixo ?? ""} />
+        <Entrada name="prazo_fixo" type="date" defaultValue={v.prazo_fixo} />
       </Campo>
       <Campo rotulo="Notas">
-        <AreaTexto name="descricao" rows={2} defaultValue={t.descricao ?? ""} />
+        <AreaTexto name="descricao" rows={2} defaultValue={v.descricao} />
       </Campo>
       <BotaoEnviar className="self-start">Salvar</BotaoEnviar>
     </form>

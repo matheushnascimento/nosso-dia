@@ -19,6 +19,7 @@ import { carregarContrato } from "@/lib/contrato-dados";
 import { alternarItemContrato, excluirArquivo } from "../arquivos-actions";
 import { EnviarArquivo } from "../arquivos";
 import { ExcluirFornecedor, FormFornecedor } from "../form-fornecedor";
+import { FormAcao } from "@/components/form-acao";
 
 export const metadata: Metadata = { title: "Fornecedor" };
 
@@ -129,19 +130,19 @@ async function Contrato({ f, eventoId }: { f: Fornecedor; eventoId: string }) {
                     href={`/api/arquivos/${a.id}`}
                     target="_blank"
                     rel="noopener"
-                    className="min-w-0 truncate underline-offset-4 hover:text-rose hover:underline"
+                    className="min-w-0 truncate underline-offset-4 hover:text-rose-texto hover:underline"
                   >
                     {a.nome}
                   </a>
                 </span>
                 <span className="flex shrink-0 items-center gap-3 text-xs text-tinta-suave">
                   {formatarTamanho(a.tamanho)} · {dataCurta(a.criadoEm.slice(0, 10), hoje)}
-                  <form action={excluirArquivo}>
+                  <FormAcao acao={excluirArquivo}>
                     <input type="hidden" name="id" value={a.id} />
                     <button aria-label={`Excluir ${a.nome}`} className="hover:text-alerta">
                       Excluir
                     </button>
-                  </form>
+                  </FormAcao>
                 </span>
               </li>
             ))}
@@ -174,7 +175,7 @@ async function Contrato({ f, eventoId }: { f: Fornecedor; eventoId: string }) {
             const feito = marcados.includes(i.item);
             return (
               <li key={i.item}>
-                <form action={alternarItemContrato}>
+                <FormAcao acao={alternarItemContrato}>
                   <input type="hidden" name="fornecedor" value={f.id} />
                   <input type="hidden" name="item" value={i.item} />
                   <button
@@ -196,7 +197,7 @@ async function Contrato({ f, eventoId }: { f: Fornecedor; eventoId: string }) {
                       {i.dica && <span className="block text-xs text-tinta-suave">{i.dica}</span>}
                     </span>
                   </button>
-                </form>
+                </FormAcao>
               </li>
             );
           })}

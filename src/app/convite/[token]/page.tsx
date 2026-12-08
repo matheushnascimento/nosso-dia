@@ -56,7 +56,7 @@ async function Conteudo({ params }: { params: PageProps<"/convite/[token]">["par
 
   return (
     <div className="flex flex-col gap-6">
-      <p className="text-sm uppercase tracking-[0.2em] text-rose">Você foi convidado(a)</p>
+      <p className="text-sm uppercase tracking-[0.2em] text-rose-texto">Você foi convidado(a)</p>
       <Titulo className="text-5xl">{convite.nome_exibicao}</Titulo>
       <p className="text-tinta-suave">Planejem o casamento juntos: as mesmas tarefas, prazos e decisões, para os dois.</p>
 

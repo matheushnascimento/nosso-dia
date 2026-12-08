@@ -5,7 +5,7 @@ import { refresh } from "next/cache";
 import { ehPapelCortejo, ehSituacaoTraje, ordenar, type SituacaoTraje } from "@/lib/cortejo";
 import { carregarCortejo } from "@/lib/cortejo-dados";
 import { consultar, requireEvento } from "@/lib/dal";
-import { mensagemDeErro, type EstadoForm } from "@/lib/erros";
+import { mensagemDeErro, type EstadoForm, falha, type ResultadoAcao } from "@/lib/erros";
 import { texto } from "@/lib/formato";
 
 /** Toda action reautentica pela DAL, roda como o usuário (RLS valendo) e filtra por evento_id. */
@@ -60,10 +60,10 @@ export async function salvarOrientacao(_: EstadoForm, fd: FormData): Promise<Est
 }
 
 /** `linha` = "<pessoa>:<papel>:<situação>" (vários botões no mesmo formulário). */
-export async function definirTraje(fd: FormData) {
+export async function definirTraje(fd: FormData): Promise<ResultadoAcao> {
   const ctx = await requireEvento();
   const [pessoaId, papel, situacao] = texto(fd, "linha").split(":");
-  if (!UUID.test(pessoaId ?? "") || !ehPapelCortejo(papel ?? "") || !ehSituacaoTraje(situacao ?? "")) return;
+  if (!UUID.test(pessoaId ?? "") || !ehPapelCortejo(papel ?? "") || !ehSituacaoTraje(situacao ?? "")) return {};
   try {
     await consultar(ctx, (trx) =>
       trx
@@ -75,13 +75,15 @@ export async function definirTraje(fd: FormData) {
         .execute(),
     );
   } catch (e) {
-    console.error("[nosso-dia] definirTraje:", e);
+    return falha("definirTraje", e);
   }
   refresh();
+  return {};
 }
 
+
 /** Sobe ou desce uma pessoa na entrada e renumera o cortejo inteiro (1..n, corrige empates e quem não tinha posição). */
-export async function moverEntrada(fd: FormData) {
+export async function moverEntrada(fd: FormData): Promise<ResultadoAcao> {
   const ctx = await requireEvento();
   const pessoaId = texto(fd, "pessoa");
   const papel = texto(fd, "papel");
@@ -91,7 +93,7 @@ export async function moverEntrada(fd: FormData) {
     const lista = ordenar(membros);
     const i = lista.findIndex((m) => m.pessoaId === pessoaId && m.papel === papel);
     const j = paraCima ? i - 1 : i + 1;
-    if (i < 0 || j < 0 || j >= lista.length) return;
+    if (i < 0 || j < 0 || j >= lista.length) return {};
     [lista[i], lista[j]] = [lista[j], lista[i]];
     // uma atualização só: posição = ordem no array (1..n)
     await consultar(ctx, (trx) =>
@@ -101,16 +103,18 @@ export async function moverEntrada(fd: FormData) {
            where pp.pessoa_id = v.pessoa_id and pp.papel = v.papel and pp.evento_id = ${ctx.evento.id}`.execute(trx),
     );
   } catch (e) {
-    console.error("[nosso-dia] moverEntrada:", e);
+    return falha("moverEntrada", e);
   }
   refresh();
+  return {};
 }
 
-export async function alternarJunto(fd: FormData) {
+
+export async function alternarJunto(fd: FormData): Promise<ResultadoAcao> {
   const ctx = await requireEvento();
   const pessoaId = texto(fd, "pessoa");
   const papel = texto(fd, "papel");
-  if (!UUID.test(pessoaId) || !ehPapelCortejo(papel)) return;
+  if (!UUID.test(pessoaId) || !ehPapelCortejo(papel)) return {};
   try {
     await consultar(ctx, (trx) =>
       trx
@@ -122,17 +126,19 @@ export async function alternarJunto(fd: FormData) {
         .execute(),
     );
   } catch (e) {
-    console.error("[nosso-dia] alternarJunto:", e);
+    return falha("alternarJunto", e);
   }
   refresh();
+  return {};
 }
 
-export async function salvarNota(fd: FormData) {
+
+export async function salvarNota(fd: FormData): Promise<ResultadoAcao> {
   const ctx = await requireEvento();
   const pessoaId = texto(fd, "pessoa");
   const papel = texto(fd, "papel");
   const nota = texto(fd, "nota").replace(/\s+/g, " ").slice(0, 120);
-  if (!UUID.test(pessoaId) || !ehPapelCortejo(papel)) return;
+  if (!UUID.test(pessoaId) || !ehPapelCortejo(papel)) return {};
   try {
     await consultar(ctx, (trx) =>
       trx
@@ -144,7 +150,9 @@ export async function salvarNota(fd: FormData) {
         .execute(),
     );
   } catch (e) {
-    console.error("[nosso-dia] salvarNota:", e);
+    return falha("salvarNota", e);
   }
   refresh();
+  return {};
 }
+

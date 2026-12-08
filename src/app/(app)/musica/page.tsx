@@ -6,6 +6,7 @@ import { MOMENTOS, type Momento } from "@/lib/musica";
 import { listarMusicas, type Musica } from "@/lib/musica-dados";
 import { excluirMusica, moverMusica } from "./actions";
 import { BotaoImprimir, FormMusica } from "./form-musica";
+import { FormAcao } from "@/components/form-acao";
 
 export const metadata: Metadata = { title: "Música" };
 
@@ -88,7 +89,7 @@ function ItemMusica({ m, primeira, ultima }: { m: Musica; primeira: boolean; ult
       <div className="min-w-0">
         <p className="truncate font-medium">
           {m.link ? (
-            <a href={m.link} target="_blank" rel="noopener noreferrer nofollow" className="underline-offset-4 hover:text-rose hover:underline">
+            <a href={m.link} target="_blank" rel="noopener noreferrer nofollow" className="underline-offset-4 hover:text-rose-texto hover:underline">
               {m.titulo}
             </a>
           ) : (
@@ -98,26 +99,26 @@ function ItemMusica({ m, primeira, ultima }: { m: Musica; primeira: boolean; ult
         {m.artista && <p className="truncate text-sm text-tinta-suave">{m.artista}</p>}
       </div>
       <div className="flex shrink-0 items-center gap-1">
-        <form action={moverMusica}>
+        <FormAcao acao={moverMusica}>
           <input type="hidden" name="id" value={m.id} />
           <input type="hidden" name="direcao" value="cima" />
           <button disabled={primeira} aria-label={`Subir ${m.titulo}`} className="rounded-full px-2 py-1 text-tinta-suave hover:bg-linha/50 hover:text-tinta disabled:opacity-30">
             ↑
           </button>
-        </form>
-        <form action={moverMusica}>
+        </FormAcao>
+        <FormAcao acao={moverMusica}>
           <input type="hidden" name="id" value={m.id} />
           <input type="hidden" name="direcao" value="baixo" />
           <button disabled={ultima} aria-label={`Descer ${m.titulo}`} className="rounded-full px-2 py-1 text-tinta-suave hover:bg-linha/50 hover:text-tinta disabled:opacity-30">
             ↓
           </button>
-        </form>
-        <form action={excluirMusica}>
+        </FormAcao>
+        <FormAcao acao={excluirMusica}>
           <input type="hidden" name="id" value={m.id} />
           <button aria-label={`Excluir ${m.titulo}`} className="rounded-full px-2 py-1 text-xs text-tinta-suave hover:text-alerta">
             Excluir
           </button>
-        </form>
+        </FormAcao>
       </div>
     </li>
   );

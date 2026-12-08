@@ -13,7 +13,7 @@ import {
   nomeDoConvite,
   type Confirmacao,
 } from "@/lib/convidados";
-import { mensagemDeErro, type EstadoForm } from "@/lib/erros";
+import { mensagemDeErro, type EstadoForm, falha, type ResultadoAcao, camposDe } from "@/lib/erros";
 import { parseInteiro, pluralizar, texto } from "@/lib/formato";
 
 /** Toda action reautentica pela DAL, roda como o usuário (RLS valendo) e filtra por evento_id. */
@@ -77,7 +77,7 @@ export async function criarConvite(_: EstadoForm, fd: FormData): Promise<EstadoF
  * Confirmação em lote ou de uma pessoa só. O mesmo formulário envia os dois:
  * o botão de cada linha manda `linha=<id>:<status>`; os botões do lote mandam `status` e os `ids` marcados.
  */
-export async function definirConfirmacao(fd: FormData) {
+export async function definirConfirmacao(fd: FormData): Promise<ResultadoAcao> {
   const ctx = await requireEvento();
   let ids: string[];
   let status: string;
@@ -91,7 +91,7 @@ export async function definirConfirmacao(fd: FormData) {
     status = texto(fd, "status");
   }
   ids = ids.filter((id) => UUID.test(id));
-  if (!ids.length || !ehConfirmacao(status)) return;
+  if (!ids.length || !ehConfirmacao(status)) return {};
   try {
     await consultar(ctx, (trx) =>
       trx
@@ -102,22 +102,25 @@ export async function definirConfirmacao(fd: FormData) {
         .execute(),
     );
   } catch (e) {
-    console.error("[nosso-dia] definirConfirmacao:", e);
+    return falha("definirConfirmacao", e);
   }
   refresh();
+  return {};
 }
+
 
 export async function salvarConvite(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
   const ctx = await requireEvento();
+  const campos = camposDe(fd, ["nome", "lado", "grupo"]);
   const id = texto(fd, "id");
   const nome = texto(fd, "nome").replace(/\s+/g, " ");
   const lado = texto(fd, "lado");
-  if (!UUID.test(id)) return { erro: "Convite não encontrado." };
-  if (!nome) return { erro: "Dê um nome ao convite." };
-  if (nome.length > 120) return { erro: "O nome do convite pode ter até 120 caracteres." };
-  if (!ehLado(lado)) return { erro: "Escolha de quem é o convite." };
+  if (!UUID.test(id)) return { erro: "Convite não encontrado.", campos };
+  if (!nome) return { erro: "Dê um nome ao convite.", campos };
+  if (nome.length > 120) return { erro: "O nome do convite pode ter até 120 caracteres.", campos };
+  if (!ehLado(lado)) return { erro: "Escolha de quem é o convite.", campos };
   const grupo = lerGrupo(fd);
-  if (grupo && typeof grupo === "object") return { erro: grupo.erro };
+  if (grupo && typeof grupo === "object") return { erro: grupo.erro, campos };
   try {
     const r = await consultar(ctx, (trx) =>
       trx
@@ -127,15 +130,15 @@ export async function salvarConvite(_: EstadoForm, fd: FormData): Promise<Estado
         .where("evento_id", "=", ctx.evento.id)
         .executeTakeFirst(),
     );
-    if (!r.numUpdatedRows) return { erro: "Convite não encontrado." };
+    if (!r.numUpdatedRows) return { erro: "Convite não encontrado.", campos };
   } catch (e) {
-    return { erro: mensagemDeErro(e, "Não foi possível salvar o convite.") };
+    return { erro: mensagemDeErro(e, "Não foi possível salvar o convite."), campos };
   }
   refresh();
   return { ok: "Convite salvo." };
 }
 
-export async function excluirConvite(fd: FormData) {
+export async function excluirConvite(fd: FormData): Promise<ResultadoAcao> {
   const ctx = await requireEvento();
   const id = texto(fd, "id");
   if (UUID.test(id)) {
@@ -144,7 +147,7 @@ export async function excluirConvite(fd: FormData) {
         trx.deleteFrom("convites_familia").where("id", "=", id).where("evento_id", "=", ctx.evento.id).execute(),
       );
     } catch (e) {
-      console.error("[nosso-dia] excluirConvite:", e);
+      return falha("excluirConvite", e);
     }
   }
   redirect("/convidados");
@@ -181,6 +184,7 @@ export async function adicionarPessoa(_: EstadoForm, fd: FormData): Promise<Esta
 
 export async function salvarPessoa(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
   const ctx = await requireEvento();
+  const campos = camposDe(fd, ["nome", "faixa", "idade", "confirmacao", "telefone", "email", "restricao_alimentar", "observacao", "papeis", "precisa_transporte", "precisa_hospedagem"]);
   const id = texto(fd, "id");
   const nome = texto(fd, "nome").replace(/\s+/g, " ");
   const faixa = texto(fd, "faixa");
@@ -195,18 +199,18 @@ export async function salvarPessoa(_: EstadoForm, fd: FormData): Promise<EstadoF
   const restricao = opcional("restricao_alimentar", 500);
   const observacao = opcional("observacao", 2000);
 
-  if (!UUID.test(id)) return { erro: "Convidado não encontrado." };
-  if (!nome) return { erro: "Escreva o nome." };
-  if (nome.length > 120) return { erro: "O nome pode ter até 120 caracteres." };
-  if (!ehFaixa(faixa)) return { erro: "Escolha uma faixa da lista." };
-  if (!ehConfirmacao(confirmacao)) return { erro: "Escolha a confirmação." };
-  if (idade !== null && (Number.isNaN(idade) || idade < 0 || idade > 120)) return { erro: "A idade precisa estar entre 0 e 120." };
+  if (!UUID.test(id)) return { erro: "Convidado não encontrado.", campos };
+  if (!nome) return { erro: "Escreva o nome.", campos };
+  if (nome.length > 120) return { erro: "O nome pode ter até 120 caracteres.", campos };
+  if (!ehFaixa(faixa)) return { erro: "Escolha uma faixa da lista.", campos };
+  if (!ehConfirmacao(confirmacao)) return { erro: "Escolha a confirmação.", campos };
+  if (idade !== null && (Number.isNaN(idade) || idade < 0 || idade > 120)) return { erro: "A idade precisa estar entre 0 e 120.", campos };
   for (const v of [telefone, email, restricao, observacao]) {
-    if (v && typeof v === "object") return { erro: "Algum campo passou do tamanho máximo." };
+    if (v && typeof v === "object") return { erro: "Algum campo passou do tamanho máximo.", campos };
   }
-  if (typeof email === "string" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { erro: "Esse e-mail não parece válido." };
+  if (typeof email === "string" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { erro: "Esse e-mail não parece válido.", campos };
   const papeis = [...new Set(fd.getAll("papeis").map(String))];
-  if (!papeis.every(ehPapel)) return { erro: "Escolha papéis da lista." };
+  if (!papeis.every(ehPapel)) return { erro: "Escolha papéis da lista.", campos };
 
   try {
     const r = await consultar(ctx, async (trx) => {
@@ -241,20 +245,20 @@ export async function salvarPessoa(_: EstadoForm, fd: FormData): Promise<EstadoF
       }
       return r;
     });
-    if (!r.numUpdatedRows) return { erro: "Convidado não encontrado." };
+    if (!r.numUpdatedRows) return { erro: "Convidado não encontrado.", campos };
   } catch (e) {
-    return { erro: mensagemDeErro(e, "Não foi possível salvar.") };
+    return { erro: mensagemDeErro(e, "Não foi possível salvar."), campos };
   }
   refresh();
   return { ok: `${nome}: salvo.` };
 }
 
 /** Excluir a última pessoa apaga o convite (trigger no banco); aí volta para a lista. */
-export async function excluirPessoa(fd: FormData) {
+export async function excluirPessoa(fd: FormData): Promise<ResultadoAcao> {
   const ctx = await requireEvento();
   const id = texto(fd, "id");
   const conviteId = texto(fd, "convite_id");
-  if (!UUID.test(id)) return;
+  if (!UUID.test(id)) return {};
   let conviteSobrou = true;
   try {
     conviteSobrou = await consultar(ctx, async (trx) => {
@@ -267,8 +271,10 @@ export async function excluirPessoa(fd: FormData) {
       return Boolean(c);
     });
   } catch (e) {
-    console.error("[nosso-dia] excluirPessoa:", e);
+    return falha("excluirPessoa", e);
   }
   if (!conviteSobrou) redirect("/convidados");
   refresh();
+  return {};
 }
+
