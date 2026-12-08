@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { contextoDaRota } from "@/lib/arquivos-acesso";
 import { lerArquivo } from "@/lib/armazenamento";
 import { consultar } from "@/lib/dal";
+import { ehUuid } from "@/lib/validacao";
 
 /**
  * Download de um arquivo do casal. O registro é lido como o usuário (RLS): de outro casamento, nem existe.
@@ -11,7 +12,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   const ctx = await contextoDaRota();
   if (!ctx) return new NextResponse("Não autorizado", { status: 401 });
   const { id } = await params;
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return new NextResponse("Não encontrado", { status: 404 });
+  if (!ehUuid(id)) return new NextResponse("Não encontrado", { status: 404 });
   const registro = await consultar(ctx, (trx) =>
     trx
       .selectFrom("arquivos")

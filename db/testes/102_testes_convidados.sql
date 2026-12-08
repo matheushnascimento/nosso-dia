@@ -1,27 +1,5 @@
 -- Testes do M3 · #45 convidados e confirmações (rodada C).
-\set ON_ERROR_STOP 1
-\pset footer off
-\pset tuples_only on
-\pset format unaligned
-
-create function pg_temp.como(p uuid, e text) returns void language sql as $$
-  select set_config('request.jwt.claim.sub', p::text, false),
-         set_config('request.jwt.claims', json_build_object('sub', p, 'email', e)::text, false); $$;
-grant execute on function pg_temp.como(uuid, text) to authenticated;
-create function pg_temp.ok(teste text, condicao boolean) returns text language sql as $$
-  select case when condicao then 'ok    ' else 'FALHOU' end || ' · ' || teste; $$;
-grant execute on function pg_temp.ok(text, boolean) to authenticated, anon;
-create function pg_temp.erro(sql text) returns text language plpgsql as $$
-declare c text; e text;
-begin execute sql; return null;
-exception when others then get stacked diagnostics c = constraint_name, e = returned_sqlstate;
-  return coalesce(nullif(c, ''), e);
-end $$;
-grant execute on function pg_temp.erro(text) to authenticated, anon;
-create function pg_temp.linhas(sql text) returns bigint language plpgsql as $$
-declare n bigint; begin execute format('select count(*) from (%s) x', sql) into n; return n; end $$;
-grant execute on function pg_temp.linhas(text) to authenticated;
-
+\ir _ajudantes.sql
 select id as ev from eventos where nome_exibicao = 'Ana & Bruno' \gset
 select id as carla_ev from eventos where nome_exibicao = 'Carla & Davi' \gset
 \set ana   '00000000-0000-0000-0000-00000000000a'

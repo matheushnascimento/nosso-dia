@@ -4,10 +4,11 @@ import { Cartao, Esqueleto, Titulo } from "@/components/ui";
 import { requireEvento } from "@/lib/dal";
 import { MOMENTOS, type Momento } from "@/lib/musica";
 import { listarMusicas, type Musica } from "@/lib/musica-dados";
-import { excluirMusica, moverMusica } from "./actions";
-import { BotaoImprimir, FormMusica } from "./form-musica";
+import { BotaoImprimir } from "@/components/botao-imprimir";
 import { FormAcao } from "@/components/form-acao";
 import { CartaoAdicionar } from "@/components/cartao-adicionar";
+import { excluirMusica, moverMusica } from "./actions";
+import { FormMusica } from "./form-musica";
 
 export const metadata: Metadata = { title: "Música" };
 
@@ -56,7 +57,7 @@ async function Conteudo() {
           <CartaoAdicionar titulo="Adicionar música">
             <FormMusica />
           </CartaoAdicionar>
-          <BotaoImprimir desabilitado={comMusica.length === 0} />
+          <BotaoImprimir desabilitado={comMusica.length === 0}>Imprimir a setlist</BotaoImprimir>
         </aside>
       </div>
 

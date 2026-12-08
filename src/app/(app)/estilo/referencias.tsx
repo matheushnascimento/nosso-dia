@@ -5,8 +5,8 @@ import { BotaoEnviar } from "@/components/botao-enviar";
 import { AreaTexto, Aviso, Campo, Entrada, Selecao } from "@/components/ui";
 import { ESTADO_INICIAL } from "@/lib/erros";
 import { CATEGORIAS_FORNECEDOR } from "@/lib/rotulos";
-import { adicionarReferencia, excluirReferencia } from "./actions";
 import { FormAcao } from "@/components/form-acao";
+import { adicionarReferencia, excluirReferencia } from "./actions";
 
 export function FormReferencia() {
   const [estado, acao] = useActionState(adicionarReferencia, ESTADO_INICIAL);

@@ -5,8 +5,8 @@ import { BotaoEnviar } from "@/components/botao-enviar";
 import { Aviso, Campo, Entrada, Selecao } from "@/components/ui";
 import { LEMBRANCINHA_POR, LIMITES, PADRAO, PERFIS_BEBIDA, type Parametros } from "@/lib/calculadora";
 import { ESTADO_INICIAL } from "@/lib/erros";
-import { restaurarPadrao, salvarParametros } from "./actions";
 import { FormAcao } from "@/components/form-acao";
+import { restaurarPadrao, salvarParametros } from "./actions";
 
 const CAMPOS: { campo: Exclude<keyof Parametros, "perfilBebida" | "lembrancinhaPor">; rotulo: string; sufixo?: string; dica?: string }[] = [
   { campo: "pendentesPct", rotulo: "Pendentes que vão", sufixo: "%", dica: "Quanto dos que ainda não responderam entra na conta." },

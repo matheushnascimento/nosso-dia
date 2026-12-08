@@ -7,6 +7,7 @@ import { mensagemDeErro, type EstadoForm, falha, type ResultadoAcao } from "@/li
 import { PERGUNTAS, tagsDasRespostas, type Respostas } from "@/lib/estilo";
 import { texto } from "@/lib/formato";
 import { ehCategoriaFornecedor } from "@/lib/rotulos";
+import { lerLink } from "@/lib/validacao";
 
 /**
  * Questionário: as respostas viram tags (definir_tags). Se isso muda tarefas, a primeira chamada
@@ -58,15 +59,9 @@ export async function adicionarReferencia(_: EstadoForm, fd: FormData): Promise<
   const campos = { url: texto(fd, "url"), categoria: texto(fd, "categoria"), nota: texto(fd, "nota") };
   if (!ehCategoriaFornecedor(campos.categoria)) return { erro: "Escolha uma categoria da lista.", campos };
 
-  let url: URL;
-  try {
-    url = new URL(campos.url);
-  } catch {
-    return { erro: "Cole o link completo, começando com https://", campos };
-  }
-  if ((url.protocol !== "https:" && url.protocol !== "http:") || !url.hostname.includes(".") || campos.url.length > 2000) {
-    return { erro: "Só aceitamos links que começam com http:// ou https://", campos };
-  }
+  const url = lerLink(campos.url);
+  if (!url) return { erro: "Cole o link completo, começando com https://", campos };
+  if (typeof url === "object") return { erro: url.erro, campos };
   if (campos.nota.length > 500) return { erro: "A nota passou de 500 caracteres.", campos };
 
   try {
@@ -76,7 +71,7 @@ export async function adicionarReferencia(_: EstadoForm, fd: FormData): Promise<
         .values({
           evento_id: ctx.evento.id,
           categoria: campos.categoria,
-          url: url.toString(),
+          url,
           nota: campos.nota || null,
           criado_por: ctx.userId,
         })

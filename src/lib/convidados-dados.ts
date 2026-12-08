@@ -1,26 +1,17 @@
 import "server-only";
+import type { Selectable } from "kysely";
 import { consultar, type ContextoComEvento } from "@/lib/dal";
+import type { Pessoas } from "@/lib/db.types";
 import { ehPapel, PAPEIS, type ConviteFamilia, type Papel, type Pessoa } from "@/lib/convidados";
+import { ehUuid } from "@/lib/validacao";
 
 const COLUNAS_PESSOA = [
   "id", "convite_id", "nome", "faixa", "idade", "confirmacao",
   "telefone", "email", "restricao_alimentar", "observacao", "precisa_transporte", "precisa_hospedagem",
 ] as const;
 
-type LinhaPessoa = {
-  id: string;
-  convite_id: string;
-  nome: string;
-  faixa: Pessoa["faixa"];
-  idade: number | null;
-  confirmacao: Pessoa["confirmacao"];
-  telefone: string | null;
-  email: string | null;
-  restricao_alimentar: string | null;
-  precisa_transporte: boolean;
-  precisa_hospedagem: boolean;
-  observacao: string | null;
-};
+/** Linha de `pessoas` com as colunas acima (tipos gerados do banco, `npm run db:types`). */
+type LinhaPessoa = Pick<Selectable<Pessoas>, (typeof COLUNAS_PESSOA)[number]>;
 
 const ORDEM_PAPEL = Object.keys(PAPEIS);
 
@@ -77,7 +68,7 @@ export async function listarConvites(ctx: ContextoComEvento): Promise<ConviteFam
 
 /** null se não existe ou não é do casamento (o RLS também esconde). */
 export async function obterConvite(ctx: ContextoComEvento, id: string): Promise<ConviteFamilia | null> {
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  if (!ehUuid(id)) return null;
   const { convite, pessoas, papeis } = await consultar(ctx, async (trx) => ({
     convite: await trx
       .selectFrom("convites_familia")

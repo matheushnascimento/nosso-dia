@@ -7,9 +7,9 @@ import { hojeSP } from "@/lib/datas";
 import { CATEGORIAS, GRUPOS } from "@/lib/rotulos";
 import type { Tarefa } from "@/lib/tarefas";
 import { listarSubitens, listarTarefas } from "@/lib/tarefas";
+import { CartaoAdicionar } from "@/components/cartao-adicionar";
 import { FormNovaTarefa } from "./form-tarefa";
 import { ItemTarefa } from "./item-tarefa";
-import { CartaoAdicionar } from "@/components/cartao-adicionar";
 
 export const metadata: Metadata = { title: "Tarefas" };
 

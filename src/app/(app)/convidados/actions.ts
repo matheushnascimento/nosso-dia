@@ -15,10 +15,9 @@ import {
 } from "@/lib/convidados";
 import { mensagemDeErro, type EstadoForm, falha, type ResultadoAcao, camposDe } from "@/lib/erros";
 import { parseInteiro, pluralizar, texto } from "@/lib/formato";
+import { ehUuid } from "@/lib/validacao";
 
 /** Toda action reautentica pela DAL, roda como o usuário (RLS valendo) e filtra por evento_id. */
-
-const UUID = /^[0-9a-f-]{36}$/i;
 
 function lerGrupo(fd: FormData): string | null | { erro: string } {
   const grupo = texto(fd, "grupo").replace(/\s+/g, " ");
@@ -90,7 +89,7 @@ export async function definirConfirmacao(fd: FormData): Promise<ResultadoAcao> {
     ids = fd.getAll("ids").map(String);
     status = texto(fd, "status");
   }
-  ids = ids.filter((id) => UUID.test(id));
+  ids = ids.filter((id) => ehUuid(id));
   if (!ids.length || !ehConfirmacao(status)) return {};
   try {
     await consultar(ctx, (trx) =>
@@ -115,7 +114,7 @@ export async function salvarConvite(_: EstadoForm, fd: FormData): Promise<Estado
   const id = texto(fd, "id");
   const nome = texto(fd, "nome").replace(/\s+/g, " ");
   const lado = texto(fd, "lado");
-  if (!UUID.test(id)) return { erro: "Convite não encontrado.", campos };
+  if (!ehUuid(id)) return { erro: "Convite não encontrado.", campos };
   if (!nome) return { erro: "Dê um nome ao convite.", campos };
   if (nome.length > 120) return { erro: "O nome do convite pode ter até 120 caracteres.", campos };
   if (!ehLado(lado)) return { erro: "Escolha de quem é o convite.", campos };
@@ -141,7 +140,7 @@ export async function salvarConvite(_: EstadoForm, fd: FormData): Promise<Estado
 export async function excluirConvite(fd: FormData): Promise<ResultadoAcao> {
   const ctx = await requireEvento();
   const id = texto(fd, "id");
-  if (UUID.test(id)) {
+  if (ehUuid(id)) {
     try {
       await consultar(ctx, (trx) =>
         trx.deleteFrom("convites_familia").where("id", "=", id).where("evento_id", "=", ctx.evento.id).execute(),
@@ -157,7 +156,7 @@ export async function adicionarPessoa(_: EstadoForm, fd: FormData): Promise<Esta
   const ctx = await requireEvento();
   const conviteId = texto(fd, "convite_id");
   const campos = { nome: texto(fd, "nome").replace(/\s+/g, " "), faixa: texto(fd, "faixa") || "adulto" };
-  if (!UUID.test(conviteId)) return { erro: "Convite não encontrado.", campos };
+  if (!ehUuid(conviteId)) return { erro: "Convite não encontrado.", campos };
   if (!campos.nome) return { erro: "Escreva o nome.", campos };
   if (campos.nome.length > 120) return { erro: "O nome pode ter até 120 caracteres.", campos };
   if (!ehFaixa(campos.faixa)) return { erro: "Escolha uma faixa da lista.", campos };
@@ -199,7 +198,7 @@ export async function salvarPessoa(_: EstadoForm, fd: FormData): Promise<EstadoF
   const restricao = opcional("restricao_alimentar", 500);
   const observacao = opcional("observacao", 2000);
 
-  if (!UUID.test(id)) return { erro: "Convidado não encontrado.", campos };
+  if (!ehUuid(id)) return { erro: "Convidado não encontrado.", campos };
   if (!nome) return { erro: "Escreva o nome.", campos };
   if (nome.length > 120) return { erro: "O nome pode ter até 120 caracteres.", campos };
   if (!ehFaixa(faixa)) return { erro: "Escolha uma faixa da lista.", campos };
@@ -258,7 +257,7 @@ export async function excluirPessoa(fd: FormData): Promise<ResultadoAcao> {
   const ctx = await requireEvento();
   const id = texto(fd, "id");
   const conviteId = texto(fd, "convite_id");
-  if (!UUID.test(id)) return {};
+  if (!ehUuid(id)) return {};
   let conviteSobrou = true;
   try {
     conviteSobrou = await consultar(ctx, async (trx) => {
@@ -266,7 +265,7 @@ export async function excluirPessoa(fd: FormData): Promise<ResultadoAcao> {
       const c = await trx
         .selectFrom("convites_familia")
         .select("id")
-        .where("id", "=", UUID.test(conviteId) ? conviteId : "00000000-0000-0000-0000-000000000000")
+        .where("id", "=", ehUuid(conviteId) ? conviteId : "00000000-0000-0000-0000-000000000000")
         .executeTakeFirst();
       return Boolean(c);
     });

@@ -2,12 +2,12 @@
 
 import { useActionState, useState } from "react";
 import { BotaoEnviar } from "@/components/botao-enviar";
-import { AreaTexto, Aviso, Botao, Campo, Entrada, Selecao } from "@/components/ui";
+import { ConfirmarExclusao } from "@/components/confirmar-exclusao";
+import { AreaTexto, Aviso, Campo, Entrada, Selecao } from "@/components/ui";
 import { camposDa, nomeCampo, type CampoDef, type ValoresDetalhes } from "@/lib/campos-fornecedor";
 import { ESTADO_INICIAL } from "@/lib/erros";
 import { CATEGORIAS_FORNECEDOR, STATUS_FORNECEDOR, type CategoriaFornecedor } from "@/lib/rotulos";
 import { criarFornecedor, editarFornecedor, excluirFornecedor, type EstadoFornecedor } from "./actions";
-import { FormAcao } from "@/components/form-acao";
 
 /** Valores iniciais do formulário, já como texto (valores em R$ formatados para edição). */
 export type ValoresForm = {
@@ -212,24 +212,12 @@ function ValorEmReais(props: { name: string; defaultValue: string; required?: bo
 
 /** Excluir em dois passos: o primeiro clique só pede confirmação. */
 export function ExcluirFornecedor({ id, nome }: { id: string; nome: string }) {
-  const [confirmando, setConfirmando] = useState(false);
-  if (!confirmando) {
-    return (
-      <Botao type="button" variante="perigo" onClick={() => setConfirmando(true)}>
-        Excluir fornecedor
-      </Botao>
-    );
-  }
   return (
-    <FormAcao acao={excluirFornecedor} className="flex flex-wrap items-center gap-2" role="alert">
-      <input type="hidden" name="id" value={id} />
-      <span className="text-sm">Excluir “{nome}”? Isso não tem volta.</span>
-      <BotaoEnviar variante="perigo" pendente="Excluindo…">
-        Sim, excluir
-      </BotaoEnviar>
-      <Botao type="button" variante="fantasma" onClick={() => setConfirmando(false)}>
-        Cancelar
-      </Botao>
-    </FormAcao>
+    <ConfirmarExclusao
+      acao={excluirFornecedor}
+      campos={{ id }}
+      rotulo="Excluir fornecedor"
+      pergunta={`Excluir “${nome}”? Isso não tem volta.`}
+    />
   );
 }

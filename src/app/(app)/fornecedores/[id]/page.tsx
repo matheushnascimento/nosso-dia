@@ -16,10 +16,10 @@ import { listarTarefas } from "@/lib/tarefas";
 import { modoArmazenamento } from "@/lib/armazenamento";
 import { TIPOS_ARQUIVO, formatarTamanho, itensDoContrato, progressoRevisao } from "@/lib/contrato";
 import { carregarContrato } from "@/lib/contrato-dados";
+import { FormAcao } from "@/components/form-acao";
 import { alternarItemContrato, excluirArquivo } from "../arquivos-actions";
 import { EnviarArquivo } from "../arquivos";
 import { ExcluirFornecedor, FormFornecedor } from "../form-fornecedor";
-import { FormAcao } from "@/components/form-acao";
 
 export const metadata: Metadata = { title: "Fornecedor" };
 

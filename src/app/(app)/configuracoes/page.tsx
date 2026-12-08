@@ -7,10 +7,10 @@ import { dataCurta, hojeSP } from "@/lib/datas";
 import { SITE_URL } from "@/lib/env";
 import { listarPacotes } from "@/lib/pacotes";
 import { rotuloGrupoEscolha } from "@/lib/rotulos";
+import { FormAcao } from "@/components/form-acao";
 import { cancelarConvite } from "./actions";
 import { FormEvento } from "./form-evento";
 import { CopiarLink, FormConvidar, FormMeuNome } from "./forms-membros";
-import { FormAcao } from "@/components/form-acao";
 
 export const metadata: Metadata = { title: "Configurações" };
 

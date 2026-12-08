@@ -6,21 +6,10 @@ import { consultar, requireEvento } from "@/lib/dal";
 import { mensagemDeErro, type EstadoForm, falha, type ResultadoAcao } from "@/lib/erros";
 import { texto } from "@/lib/formato";
 import { ehMomento } from "@/lib/musica";
+import { lerLink } from "@/lib/validacao";
 
 /** Toda action reautentica pela DAL, roda como o usuário (RLS valendo) e filtra por evento_id. */
 
-function lerLink(bruto: string): string | null | { erro: string } {
-  if (!bruto) return null;
-  try {
-    const url = new URL(bruto);
-    if ((url.protocol === "https:" || url.protocol === "http:") && url.hostname.includes(".") && bruto.length <= 2000) {
-      return url.toString();
-    }
-  } catch {
-    // cai no erro abaixo
-  }
-  return { erro: "O link precisa começar com http:// ou https://" };
-}
 
 export async function adicionarMusica(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
   const ctx = await requireEvento();
