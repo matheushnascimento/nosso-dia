@@ -11,7 +11,9 @@ const devOrigins = (process.env.DEV_ORIGINS ?? "")
 const nextConfig: NextConfig = {
   allowedDevOrigins: devOrigins,
   cacheComponents: true,
-  partialPrefetching: true,
+  // Sem partialPrefetching: com ele, cada página renderizava duas vezes por requisição (uma para embutir o
+  // prefetch da navegação) e o menu pré-carregava as outras páginas com todas as consultas do casal. Como nada
+  // do casal é cacheado, isso dobrava (e no navegador multiplicava) as consultas ao banco. Ver issue #69.
   turbopack: {
     rules: {
       "*.css": {
