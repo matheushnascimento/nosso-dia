@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import { apagarArquivos } from "@/lib/armazenamento";
 import { consultar, requireEvento } from "@/lib/dal";
 import { detalhesDigitados, lerDetalhes, type Detalhes, type ValoresDetalhes } from "@/lib/campos-fornecedor";
 import { mensagemDeErro, type EstadoForm } from "@/lib/erros";
@@ -169,9 +170,18 @@ export async function editarFornecedor(_: EstadoFornecedor, fd: FormData): Promi
 export async function excluirFornecedor(fd: FormData) {
   const ctx = await requireEvento();
   try {
-    await consultar(ctx, (trx) =>
-      trx.deleteFrom("fornecedores").where("id", "=", texto(fd, "id")).where("evento_id", "=", ctx.evento.id).execute(),
-    );
+    // os registros dos arquivos saem em cascata; os arquivos em si, apagados do armazenamento depois
+    const caminhos = await consultar(ctx, async (trx) => {
+      const arquivos = await trx
+        .selectFrom("arquivos")
+        .select("caminho")
+        .where("fornecedor_id", "=", texto(fd, "id"))
+        .where("evento_id", "=", ctx.evento.id)
+        .execute();
+      await trx.deleteFrom("fornecedores").where("id", "=", texto(fd, "id")).where("evento_id", "=", ctx.evento.id).execute();
+      return arquivos.map((a) => a.caminho);
+    });
+    await apagarArquivos(caminhos);
   } catch (e) {
     console.error("[nosso-dia] excluirFornecedor:", e);
   }

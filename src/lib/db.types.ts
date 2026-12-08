@@ -37,6 +37,21 @@ export type StatusFornecedor = "contratado" | "descartado" | "orcamento_pedido" 
 
 export type StatusTarefa = "concluida" | "pendente";
 
+export type TipoArquivo = "contrato" | "outro" | "proposta";
+
+export interface Arquivos {
+  caminho: string;
+  criado_em: Generated<string>;
+  criado_por: string | null;
+  evento_id: string;
+  fornecedor_id: string;
+  id: Generated<string>;
+  mime: string;
+  nome: string;
+  tamanho: number;
+  tipo: Generated<TipoArquivo>;
+}
+
 export interface CalculadoraParametros {
   atualizado_em: Generated<string>;
   bebem_alcool_pct: Generated<number>;
@@ -49,6 +64,13 @@ export interface CalculadoraParametros {
   pendentes_pct: Generated<number>;
   perfil_bebida: Generated<string>;
   pessoas_por_mesa: Generated<number>;
+}
+
+export interface ContratoRevisao {
+  evento_id: string;
+  fornecedor_id: string;
+  item: string;
+  marcado_em: Generated<string>;
 }
 
 export interface ConvitesFamilia {
@@ -326,7 +348,9 @@ export interface Votos {
 }
 
 export interface DB {
+  arquivos: Arquivos;
   calculadora_parametros: CalculadoraParametros;
+  contrato_revisao: ContratoRevisao;
   convites_familia: ConvitesFamilia;
   convites_parceiro: ConvitesParceiro;
   cortejo_orientacoes: CortejoOrientacoes;

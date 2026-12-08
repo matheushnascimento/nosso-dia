@@ -13,6 +13,11 @@ import { dataCurta, hojeSP } from "@/lib/datas";
 import { obterFornecedor, type Fornecedor } from "@/lib/fornecedores";
 import { CATEGORIAS_FORNECEDOR, STATUS_FORNECEDOR } from "@/lib/rotulos";
 import { listarTarefas } from "@/lib/tarefas";
+import { modoArmazenamento } from "@/lib/armazenamento";
+import { TIPOS_ARQUIVO, formatarTamanho, itensDoContrato, progressoRevisao } from "@/lib/contrato";
+import { carregarContrato } from "@/lib/contrato-dados";
+import { alternarItemContrato, excluirArquivo } from "../arquivos-actions";
+import { EnviarArquivo } from "../arquivos";
 import { ExcluirFornecedor, FormFornecedor } from "../form-fornecedor";
 
 export const metadata: Metadata = { title: "Fornecedor" };
@@ -93,7 +98,111 @@ async function Conteudo({
           <ExcluirFornecedor id={f.id} nome={f.nome} />
         </aside>
       </div>
+
+      <Suspense fallback={<Esqueleto className="h-64" />}>
+        <Contrato f={f} eventoId={ctx.evento.id} />
+      </Suspense>
     </>
+  );
+}
+
+/** Arquivos (contrato, proposta…) e o checklist de cláusulas. */
+async function Contrato({ f, eventoId }: { f: Fornecedor; eventoId: string }) {
+  const ctx = await requireEvento();
+  const { arquivos, marcados } = await carregarContrato(ctx, f.id);
+  const itens = itensDoContrato(f.categoria);
+  const progresso = progressoRevisao(f.categoria, marcados);
+  const hoje = hojeSP();
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      <Cartao>
+        <p className="font-serif text-xl">Contrato e arquivos</p>
+        {arquivos.length === 0 ? (
+          <p className="mt-2 text-sm text-tinta-suave">Nenhum arquivo ainda.</p>
+        ) : (
+          <ul className="mt-3 divide-y divide-linha text-sm">
+            {arquivos.map((a) => (
+              <li key={a.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2">
+                <span className="flex min-w-0 items-center gap-2">
+                  <Selo tom={a.tipo === "contrato" ? "salvia" : "neutro"}>{TIPOS_ARQUIVO[a.tipo].rotulo.toLowerCase()}</Selo>
+                  <a
+                    href={`/api/arquivos/${a.id}`}
+                    target="_blank"
+                    rel="noopener"
+                    className="min-w-0 truncate underline-offset-4 hover:text-rose hover:underline"
+                  >
+                    {a.nome}
+                  </a>
+                </span>
+                <span className="flex shrink-0 items-center gap-3 text-xs text-tinta-suave">
+                  {formatarTamanho(a.tamanho)} · {dataCurta(a.criadoEm.slice(0, 10), hoje)}
+                  <form action={excluirArquivo}>
+                    <input type="hidden" name="id" value={a.id} />
+                    <button aria-label={`Excluir ${a.nome}`} className="hover:text-alerta">
+                      Excluir
+                    </button>
+                  </form>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="mt-4 border-t border-linha pt-4">
+          <EnviarArquivo
+            eventoId={eventoId}
+            fornecedorId={f.id}
+            modo={modoArmazenamento()}
+            tipoPadrao={f.status === "contratado" ? "contrato" : "proposta"}
+          />
+        </div>
+      </Cartao>
+
+      <Cartao>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <p className="font-serif text-xl">Revisão do contrato</p>
+          {progresso.completo ? (
+            <Selo tom="salvia">revisado</Selo>
+          ) : (
+            <span className="text-sm text-tinta-suave">
+              {progresso.feitos} de {progresso.total}
+            </span>
+          )}
+        </div>
+        <p className="mt-1 text-sm text-tinta-suave">Antes de assinar, confiram se o contrato fala de cada ponto.</p>
+        <ul className="mt-3 flex flex-col gap-1">
+          {itens.map((i) => {
+            const feito = marcados.includes(i.item);
+            return (
+              <li key={i.item}>
+                <form action={alternarItemContrato}>
+                  <input type="hidden" name="fornecedor" value={f.id} />
+                  <input type="hidden" name="item" value={i.item} />
+                  <button
+                    role="checkbox"
+                    aria-checked={feito}
+                    className="flex w-full items-start gap-3 rounded-lg px-1 py-1.5 text-left text-sm hover:bg-linha/30"
+                  >
+                    <span
+                      aria-hidden
+                      className={cx(
+                        "mt-0.5 flex size-4 shrink-0 items-center justify-center rounded border",
+                        feito ? "border-salvia bg-salvia text-papel" : "border-tinta-suave/50",
+                      )}
+                    >
+                      {feito && "✓"}
+                    </span>
+                    <span>
+                      <span className={cx(feito && "text-tinta-suave")}>{i.rotulo}</span>
+                      {i.dica && <span className="block text-xs text-tinta-suave">{i.dica}</span>}
+                    </span>
+                  </button>
+                </form>
+              </li>
+            );
+          })}
+        </ul>
+      </Cartao>
+    </div>
   );
 }
 
