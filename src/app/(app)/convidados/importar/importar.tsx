@@ -219,8 +219,8 @@ export function Importar({ rotulosLado, existentes }: { rotulosLado: Record<Lado
         ) : (
           <>
             <p className="text-sm">
-              <span className="text-salvia">{prontas.length} prontas para entrar</span>
-              {repetidas.length > 0 && <> · <span className="text-rose">{repetidas.length} parecem repetidas</span> (ficam de fora, a não ser que vocês marquem)</>}
+              <span className="text-salvia-texto">{prontas.length} prontas para entrar</span>
+              {repetidas.length > 0 && <> · <span className="text-rose-texto">{repetidas.length} parecem repetidas</span> (ficam de fora, a não ser que vocês marquem)</>}
               {comErro.length > 0 && <> · <span className="text-alerta">{comErro.length} com erro</span> (ficam de fora)</>}
             </p>
             <div className="-mx-5 overflow-x-auto sm:mx-0">
@@ -250,7 +250,7 @@ export function Importar({ rotulosLado, existentes }: { rotulosLado: Record<Lado
                           </>
                         )}
                         {l.avisos.map((a) => (
-                          <span key={a} className="block text-rose">
+                          <span key={a} className="block text-rose-texto">
                             {a}
                           </span>
                         ))}

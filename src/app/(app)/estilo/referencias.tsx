@@ -6,6 +6,7 @@ import { AreaTexto, Aviso, Campo, Entrada, Selecao } from "@/components/ui";
 import { ESTADO_INICIAL } from "@/lib/erros";
 import { CATEGORIAS_FORNECEDOR } from "@/lib/rotulos";
 import { adicionarReferencia, excluirReferencia } from "./actions";
+import { FormAcao } from "@/components/form-acao";
 
 export function FormReferencia() {
   const [estado, acao] = useActionState(adicionarReferencia, ESTADO_INICIAL);
@@ -37,11 +38,11 @@ export function FormReferencia() {
 
 export function ExcluirReferencia({ id }: { id: string }) {
   return (
-    <form action={excluirReferencia}>
+    <FormAcao acao={excluirReferencia}>
       <input type="hidden" name="id" value={id} />
       <button className="text-xs text-tinta-suave hover:text-alerta" aria-label="Excluir referência">
         Excluir
       </button>
-    </form>
+    </FormAcao>
   );
 }

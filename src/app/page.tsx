@@ -13,9 +13,9 @@ export default function Inicio() {
 
       <main className="flex flex-1 flex-col justify-center gap-10 py-12">
         <div className="max-w-2xl">
-          <p className="mb-4 text-sm uppercase tracking-[0.2em] text-rose">Planejamento de casamento</p>
+          <p className="mb-4 text-sm uppercase tracking-[0.2em] text-rose-texto">Planejamento de casamento</p>
           <h1 className="font-serif text-5xl font-medium leading-[1.05] sm:text-6xl">
-            Do “sim” ao grande dia, <em className="text-rose">sem planilha</em>.
+            Do “sim” ao grande dia, <em className="text-rose-texto">sem planilha</em>.
           </h1>
           <p className="mt-6 max-w-xl text-lg text-tinta-suave">
             Um checklist que se ajusta sozinho à data de vocês, feito para os dois planejarem juntos.

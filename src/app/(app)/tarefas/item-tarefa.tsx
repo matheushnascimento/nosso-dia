@@ -8,6 +8,7 @@ import type { Subitem, Tarefa } from "@/lib/tarefas";
 import { alternarTarefa, excluirTarefa } from "./actions";
 import { FormEditarTarefa } from "./form-tarefa";
 import { ListaSubitens } from "./subitens";
+import { FormAcao } from "@/components/form-acao";
 
 function rotuloPrazo(t: Tarefa, hoje: string) {
   if (!t.prazo) return null;
@@ -48,7 +49,7 @@ export function ItemTarefa({
   return (
     <li id={`tarefa-${t.id}`} className="group scroll-mt-24 py-3">
       <div className="flex items-start gap-3">
-        <form action={alternarTarefa}>
+        <FormAcao acao={alternarTarefa}>
           <input type="hidden" name="id" value={t.id} />
           <input type="hidden" name="concluir" value={concluida ? "0" : "1"} />
           <button
@@ -62,7 +63,7 @@ export function ItemTarefa({
               </svg>
             )}
           </button>
-        </form>
+        </FormAcao>
 
         <div className="min-w-0 flex-1">
           <p className={cx("leading-snug", concluida && "text-tinta-suave line-through")}>{t.titulo}</p>
@@ -89,7 +90,7 @@ export function ItemTarefa({
           </div>
           {!compacto && t.descricao && <p className="mt-1.5 text-sm text-tinta-suave">{t.descricao}</p>}
           {!compacto && guia && (
-            <Link href={`/guias/${guia.slug}`} className="mt-1.5 inline-block text-sm text-rose underline-offset-4 hover:underline">
+            <Link href={`/guias/${guia.slug}`} className="mt-1.5 inline-block text-sm text-rose-texto underline-offset-4 hover:underline">
               Ler guia: {guia.titulo} →
             </Link>
           )}
@@ -125,10 +126,10 @@ export function ItemTarefa({
             <p className="text-sm font-medium">Itens da tarefa</p>
             <ListaSubitens tarefaId={t.id} subitens={subitens} podeAdicionar />
           </div>
-          <form action={excluirTarefa} className="mt-3 border-t border-linha pt-3">
+          <FormAcao acao={excluirTarefa} className="mt-3 border-t border-linha pt-3">
             <input type="hidden" name="id" value={t.id} />
             <button className="text-sm text-alerta hover:underline">Excluir tarefa</button>
-          </form>
+          </FormAcao>
         </div>
       )}
     </li>

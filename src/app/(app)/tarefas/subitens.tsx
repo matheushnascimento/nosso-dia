@@ -2,6 +2,7 @@ import Link from "next/link";
 import { cx } from "@/components/ui";
 import type { Subitem } from "@/lib/tarefas";
 import { adicionarSubitem, alternarSubitem, excluirSubitem } from "./actions";
+import { FormAcao } from "@/components/form-acao";
 
 /** Lista de itens de uma tarefa. Server Component: tudo são forms (funciona sem JS). */
 export function ListaSubitens({
@@ -20,7 +21,7 @@ export function ListaSubitens({
         <ul className={cx("flex flex-col gap-1", podeAdicionar && "mb-2")}>
           {subitens.map((s) => (
             <li key={s.id} className="group/item flex items-center gap-2 text-sm">
-              <form action={alternarSubitem} className="flex">
+              <FormAcao acao={alternarSubitem} className="flex">
                 <input type="hidden" name="id" value={s.id} />
                 <input type="hidden" name="feito" value={s.feito ? "0" : "1"} />
                 <button
@@ -34,27 +35,27 @@ export function ListaSubitens({
                     </svg>
                   )}
                 </button>
-              </form>
+              </FormAcao>
               <span className={cx("flex-1", s.feito && "text-tinta-suave line-through")}>
                 {s.texto}
                 {s.link && (
-                  <Link href={s.link} className="ml-2 text-xs text-rose no-underline hover:underline">
+                  <Link href={s.link} className="ml-2 text-xs text-rose-texto no-underline hover:underline">
                     abrir →
                   </Link>
                 )}
               </span>
-              <form action={excluirSubitem} className="flex">
+              <FormAcao acao={excluirSubitem} className="flex">
                 <input type="hidden" name="id" value={s.id} />
                 <button aria-label={`Remover “${s.texto}”`} className="remover-item">
                   ×
                 </button>
-              </form>
+              </FormAcao>
             </li>
           ))}
         </ul>
       )}
       {podeAdicionar && (
-        <form action={adicionarSubitem} className="flex gap-2">
+        <FormAcao acao={adicionarSubitem} className="flex gap-2">
           <input type="hidden" name="tarefa_id" value={tarefaId} />
           <input
             name="texto"
@@ -65,7 +66,7 @@ export function ListaSubitens({
             className="w-full rounded-lg border border-linha bg-cartao px-2.5 py-1.5 text-sm placeholder:text-tinta-suave/70 focus:border-rose focus:outline-none"
           />
           <button className="rounded-lg px-2.5 text-sm text-tinta-suave hover:bg-linha/50 hover:text-tinta">Adicionar</button>
-        </form>
+        </FormAcao>
       )}
     </div>
   );

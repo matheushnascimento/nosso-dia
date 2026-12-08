@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { Esqueleto, Titulo } from "@/components/ui";
 import { rotulosLado } from "@/lib/convidados";
@@ -12,9 +11,6 @@ export const metadata: Metadata = { title: "Importar convidados" };
 export default function PaginaImportar() {
   return (
     <div className="flex flex-col gap-6">
-      <Link href="/convidados" className="text-sm text-tinta-suave hover:text-tinta">
-        ← Convidados
-      </Link>
       <div>
         <Titulo>Importar convidados</Titulo>
         <p className="mt-2 max-w-2xl text-tinta-suave">

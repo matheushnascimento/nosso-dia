@@ -82,7 +82,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/fornecedor
                 <li key={f.id}>
                   <Link
                     href={`/fornecedores/${f.id}`}
-                    className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 hover:text-rose"
+                    className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 hover:text-rose-texto"
                   >
                     <span className={cx("font-medium", f.status === "descartado" && "text-tinta-suave line-through")}>
                       {f.nome}

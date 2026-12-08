@@ -17,15 +17,13 @@ import { carregarCortejo, type Orientacao } from "@/lib/cortejo-dados";
 import { requireEvento } from "@/lib/dal";
 import { alternarJunto, definirTraje, moverEntrada, salvarNota } from "./actions";
 import { BotaoImprimir, FormOrientacao } from "./form-cortejo";
+import { FormAcao } from "@/components/form-acao";
 
 export const metadata: Metadata = { title: "Cortejo" };
 
 export default function PaginaCortejo() {
   return (
     <div className="flex flex-col gap-6">
-      <Link href="/convidados" className="text-sm text-tinta-suave hover:text-tinta print:hidden">
-        ← Convidados
-      </Link>
       <Suspense fallback={<Esqueleto className="h-[32rem]" />}>
         <Conteudo />
       </Suspense>
@@ -80,13 +78,13 @@ async function Conteudo() {
                           {resumo.provou} de {doPapel.length} já provaram
                         </span>
                       </div>
-                      <form action={definirTraje}>
+                      <FormAcao acao={definirTraje}>
                         <ul className="mt-2 divide-y divide-linha">
                           {doPapel.map((m) => (
                             <LinhaTraje key={m.pessoaId} m={m} />
                           ))}
                         </ul>
-                      </form>
+                      </FormAcao>
                     </div>
                     <div>
                       <p className="mb-3 text-sm font-medium">Orientação para {PAPEIS[papel].plural.toLowerCase()}</p>
@@ -179,7 +177,7 @@ function LinhaEntrada({ m, numero, primeira, ultima }: { m: MembroCortejo; numer
           <p className="font-medium">
             {m.nome} <Selo>{PAPEIS[m.papel].rotulo.toLowerCase()}</Selo>
           </p>
-          <form action={salvarNota} className="mt-1 flex items-center gap-2">
+          <FormAcao acao={salvarNota} className="mt-1 flex items-center gap-2">
             <input type="hidden" name="pessoa" value={m.pessoaId} />
             <input type="hidden" name="papel" value={m.papel} />
             <input
@@ -191,28 +189,28 @@ function LinhaEntrada({ m, numero, primeira, ultima }: { m: MembroCortejo; numer
               className="w-48 rounded-lg border border-linha bg-cartao px-2 py-1 text-xs sm:w-64"
             />
             <button className="text-xs text-tinta-suave hover:text-tinta">Salvar</button>
-          </form>
+          </FormAcao>
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-1 text-sm">
         {!primeira && (
-          <form action={alternarJunto}>
+          <FormAcao acao={alternarJunto}>
             <input type="hidden" name="pessoa" value={m.pessoaId} />
             <input type="hidden" name="papel" value={m.papel} />
             <button aria-pressed={m.juntoAnterior} className={cx("rounded-full border px-2.5 py-1 text-xs", m.juntoAnterior ? "border-tinta/40 bg-linha/60" : "border-linha text-tinta-suave hover:text-tinta")}>
               Entra junto
             </button>
-          </form>
+          </FormAcao>
         )}
         {(["cima", "baixo"] as const).map((d) => (
-          <form key={d} action={moverEntrada}>
+          <FormAcao key={d} acao={moverEntrada}>
             <input type="hidden" name="pessoa" value={m.pessoaId} />
             <input type="hidden" name="papel" value={m.papel} />
             <input type="hidden" name="direcao" value={d} />
             <button disabled={d === "cima" ? primeira : ultima} aria-label={`${d === "cima" ? "Subir" : "Descer"} ${m.nome}`} className={botao}>
               {d === "cima" ? "↑" : "↓"}
             </button>
-          </form>
+          </FormAcao>
         ))}
       </div>
     </li>

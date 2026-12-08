@@ -55,6 +55,15 @@ export function mensagemDeErro(e: unknown, padrao = "Algo deu errado. Tente de n
 export type EstadoForm = { erro?: string; ok?: string; campos?: Record<string, string> };
 export const ESTADO_INICIAL: EstadoForm = {};
 
+/**
+ * O que foi digitado, para devolver junto com o erro: o React limpa o formulário depois da action, e o
+ * componente usa estes valores como padrão para a pessoa não perder o que escreveu. Campos com vários
+ * valores (checkboxes de mesmo nome) vêm separados por vírgula.
+ */
+export function camposDe(fd: FormData, nomes: string[]): Record<string, string> {
+  return Object.fromEntries(nomes.map((n) => [n, fd.getAll(n).map(String).join(",")]));
+}
+
 /** Aceita só caminhos internos em ?next= (evita open redirect). */
 export function destinoSeguro(next: string | null | undefined, padrao = "/painel"): string {
   if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) {
@@ -75,14 +84,46 @@ export function mensagemDeErroAuth(e: unknown, padrao = "Algo deu errado. Tente 
   return padrao;
 }
 
-/**
- * Para ações sem mensagem na tela (marcar tarefa, excluir item…): um erro, como um id adulterado
- * no formulário, vai para o log em vez de derrubar a página. O RLS já impediu o efeito.
- */
-export async function semDerrubar(acao: string, fn: () => Promise<unknown>): Promise<void> {
+
+/** O que as actions de um clique devolvem (FormAcao mostra o erro na tela). */
+export type ResultadoAcao = { erro?: string };
+
+/** Mensagem padrão de cada ação de um clique quando o banco não diz nada mais específico. */
+const FALHA_PADRAO: Record<string, string> = {
+  alternarTarefa: "Não foi possível marcar a tarefa.",
+  excluirTarefa: "Não foi possível excluir a tarefa.",
+  alternarSubitem: "Não foi possível marcar o item.",
+  adicionarSubitem: "Não foi possível adicionar o item.",
+  excluirSubitem: "Não foi possível remover o item.",
+  cancelarConvite: "Não foi possível cancelar o convite.",
+  excluirReferencia: "Não foi possível excluir a referência.",
+  excluirMusica: "Não foi possível excluir a música.",
+  moverMusica: "Não foi possível mudar a ordem.",
+  excluirFornecedor: "Não foi possível excluir o fornecedor.",
+  excluirArquivo: "Não foi possível excluir o arquivo.",
+  alternarItemContrato: "Não foi possível marcar o item da revisão.",
+  definirConfirmacao: "Não foi possível salvar a confirmação.",
+  excluirConvite: "Não foi possível excluir o convite.",
+  excluirPessoa: "Não foi possível excluir a pessoa.",
+  definirTraje: "Não foi possível salvar a situação do traje.",
+  moverEntrada: "Não foi possível mudar a ordem de entrada.",
+  alternarJunto: "Não foi possível salvar.",
+  salvarNota: "Não foi possível salvar a nota.",
+  restaurarPadrao: "Não foi possível voltar aos padrões.",
+};
+
+/** Para o catch de uma ação de um clique: registra no log e devolve a mensagem para a tela. */
+export function falha(acao: string, e: unknown): ResultadoAcao {
+  console.error(`[nosso-dia] ${acao}:`, e);
+  return { erro: mensagemDeErro(e, FALHA_PADRAO[acao]) };
+}
+
+/** Como semDerrubar, mas devolvendo a mensagem para a tela em vez de só registrar. */
+export async function tentar(acao: string, fn: () => Promise<unknown>): Promise<ResultadoAcao> {
   try {
     await fn();
+    return {};
   } catch (e) {
-    console.error(`[nosso-dia] ${acao}:`, e);
+    return falha(acao, e);
   }
 }

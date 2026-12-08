@@ -152,7 +152,7 @@ export function EditorVotos({
           <Botao type="button" variante="fantasma" onClick={() => window.print()} disabled={vazio}>
             Imprimir
           </Botao>
-          {pronto && <span className="text-sm text-salvia">Prontos ✓ · seu amor vê só isso, nunca o texto.</span>}
+          {pronto && <span className="text-sm text-salvia-texto">Prontos ✓ · seu amor vê só isso, nunca o texto.</span>}
         </div>
       </div>
 

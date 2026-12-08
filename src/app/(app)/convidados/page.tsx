@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { BotaoLink, Cartao, Entrada, Esqueleto, Selecao, Selo, Titulo, cx } from "@/components/ui";
+import { Cartao, Entrada, Esqueleto, Selecao, Selo, Titulo, cx } from "@/components/ui";
 import {
   CONFIRMACOES,
   FAIXAS,
@@ -27,6 +27,8 @@ import { getMembros, requireEvento } from "@/lib/dal";
 import { pluralizar } from "@/lib/formato";
 import { definirConfirmacao } from "./actions";
 import { FormNovoConvite } from "./form-convidados";
+import { FormAcao } from "@/components/form-acao";
+import { CartaoAdicionar } from "@/components/cartao-adicionar";
 
 export const metadata: Metadata = { title: "Convidados" };
 
@@ -34,20 +36,7 @@ export default function PaginaConvidados({ searchParams }: PageProps<"/convidado
   return (
     <div className="flex flex-col gap-6">
       <div className="print:hidden">
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <Titulo>Convidados</Titulo>
-          <div className="flex flex-wrap gap-2">
-            <BotaoLink href="/convidados/cortejo" variante="secundario">
-              Cortejo
-            </BotaoLink>
-            <BotaoLink href="/convidados/calculadora" variante="secundario">
-              Calculadora
-            </BotaoLink>
-            <BotaoLink href="/convidados/importar" variante="secundario">
-              Importar planilha
-            </BotaoLink>
-          </div>
-        </div>
+        <Titulo>Convidados</Titulo>
         <p className="mt-2 max-w-2xl text-tinta-suave">
           A lista de vocês dois, por convite: quem vem junto fica no mesmo convite. Por enquanto, as confirmações são
           marcadas aqui, à mão.
@@ -95,7 +84,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/convidados
               <p className="py-6 text-center text-tinta-suave">Ninguém com esses filtros.</p>
             </Cartao>
           ) : (
-            <form action={definirConfirmacao} className="flex flex-col gap-4">
+            <FormAcao acao={definirConfirmacao} className="flex flex-col gap-4">
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <span className="text-tinta-suave">
                   {temFiltro(filtro) ? `${pluralizar(nVisiveis, "pessoa", "pessoas")} com esses filtros · ` : ""}
@@ -115,15 +104,14 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/convidados
               {visiveis.map((c) => (
                 <CartaoConvite key={c.id} convite={c} lados={lados} />
               ))}
-            </form>
+            </FormAcao>
           )}
         </div>
 
-        <aside className="flex flex-col gap-4">
-          <Cartao className="lg:sticky lg:top-6">
-            <p className="mb-4 font-serif text-xl">Adicionar convite</p>
+        <aside className="order-first flex flex-col gap-4 lg:order-none">
+          <CartaoAdicionar titulo="Adicionar convite">
             <FormNovoConvite rotulosLado={lados} grupos={gruposParaSugerir(convites)} />
-          </Cartao>
+          </CartaoAdicionar>
         </aside>
       </div>
     </>
@@ -134,7 +122,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/convidados
 function Contadores({ total, estimados }: { total: ReturnType<typeof contar>; estimados: number | null }) {
   const itens = [
     { rotulo: "convidados", valor: total.pessoas },
-    { rotulo: "confirmados", valor: total.confirmados, tom: "text-salvia" },
+    { rotulo: "confirmados", valor: total.confirmados, tom: "text-salvia-texto" },
     { rotulo: "pendentes", valor: total.pendentes },
     { rotulo: "não vão", valor: total.recusados, tom: total.recusados ? "text-alerta" : undefined },
     { rotulo: "crianças e bebês", valor: total.criancas + total.bebes },
@@ -266,7 +254,7 @@ function CartaoConvite({ convite, lados }: { convite: ConviteFamilia; lados: Rec
     <Cartao className="py-4 sm:py-5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 className="font-serif text-xl">
-          <Link href={`/convidados/${convite.id}`} className="hover:text-rose">
+          <Link href={`/convidados/${convite.id}`} className="hover:text-rose-texto">
             {convite.nome}
           </Link>
         </h2>

@@ -83,7 +83,7 @@ export function FormOnboarding({ meuNome, hoje }: { meuNome: string; hoje: strin
         </div>
         {nomes.nome1 && nomes.nome2 && (
           <p className="text-center font-serif text-3xl">
-            {nomes.nome1} <span className="italic text-rose">&</span> {nomes.nome2}
+            {nomes.nome1} <span className="italic text-rose-texto">&</span> {nomes.nome2}
           </p>
         )}
       </section>

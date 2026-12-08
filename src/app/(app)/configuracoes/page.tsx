@@ -10,6 +10,7 @@ import { rotuloGrupoEscolha } from "@/lib/rotulos";
 import { cancelarConvite } from "./actions";
 import { FormEvento } from "./form-evento";
 import { CopiarLink, FormConvidar, FormMeuNome } from "./forms-membros";
+import { FormAcao } from "@/components/form-acao";
 
 export const metadata: Metadata = { title: "Configurações" };
 
@@ -98,12 +99,12 @@ async function Conteudo() {
                 )}
               </p>
               {!conviteExpirado && <CopiarLink link={`${SITE_URL}/convite/${convite.token}`} />}
-              <form action={cancelarConvite}>
+              <FormAcao acao={cancelarConvite}>
                 <input type="hidden" name="id" value={convite.id} />
                 <button className="text-alerta hover:underline">
                   {conviteExpirado ? "Descartar e criar outro" : "Cancelar convite"}
                 </button>
-              </form>
+              </FormAcao>
             </div>
           ) : (
             <FormConvidar />

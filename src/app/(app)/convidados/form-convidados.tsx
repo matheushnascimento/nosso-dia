@@ -6,6 +6,7 @@ import { AreaTexto, Aviso, Botao, Campo, Entrada, Selecao } from "@/components/u
 import { CONFIRMACOES, FAIXAS, LADOS, PAPEIS, type ConviteFamilia, type Lado, type Pessoa } from "@/lib/convidados";
 import { ESTADO_INICIAL } from "@/lib/erros";
 import { adicionarPessoa, criarConvite, excluirConvite, excluirPessoa, salvarConvite, salvarPessoa } from "./actions";
+import { FormAcao } from "@/components/form-acao";
 
 function OpcoesLado({ rotulos }: { rotulos: Record<Lado, string> }) {
   return LADOS.map((l) => (
@@ -80,22 +81,24 @@ export function FormConvite({
   grupos: string[];
 }) {
   const [estado, acao] = useActionState(salvarConvite, ESTADO_INICIAL);
+  const salvo = { nome: convite.nome, lado: convite.lado as string, grupo: convite.grupo ?? "" };
+  const v = estado.erro && estado.campos ? { ...salvo, ...estado.campos } : salvo;
   return (
-    <form action={acao} className="flex flex-col gap-3">
+    <form action={acao} key={JSON.stringify(v)} className="flex flex-col gap-3">
       {estado.erro && <Aviso>{estado.erro}</Aviso>}
       {estado.ok && <Aviso tipo="ok">{estado.ok}</Aviso>}
       <input type="hidden" name="id" value={convite.id} />
       <Campo rotulo="Nome do convite">
-        <Entrada name="nome" required maxLength={120} defaultValue={convite.nome} />
+        <Entrada name="nome" required maxLength={120} defaultValue={v.nome} />
       </Campo>
       <div className="grid gap-3 sm:grid-cols-2">
         <Campo rotulo="De quem">
-          <Selecao name="lado" defaultValue={convite.lado}>
+          <Selecao name="lado" defaultValue={v.lado}>
             <OpcoesLado rotulos={rotulosLado} />
           </Selecao>
         </Campo>
         <Campo rotulo="Grupo (opcional)">
-          <Entrada name="grupo" list="grupos-convite" maxLength={60} defaultValue={convite.grupo ?? ""} />
+          <Entrada name="grupo" list="grupos-convite" maxLength={60} defaultValue={v.grupo} />
           <ListaGrupos id="grupos-convite" grupos={grupos} />
         </Campo>
       </div>
@@ -108,18 +111,34 @@ export function FormConvite({
 
 export function FormPessoa({ pessoa, sozinha }: { pessoa: Pessoa; sozinha: boolean }) {
   const [estado, acao] = useActionState(salvarPessoa, ESTADO_INICIAL);
+  const salvo: Record<string, string> = {
+    nome: pessoa.nome,
+    faixa: pessoa.faixa,
+    idade: pessoa.idade?.toString() ?? "",
+    confirmacao: pessoa.confirmacao,
+    telefone: pessoa.telefone ?? "",
+    email: pessoa.email ?? "",
+    restricao_alimentar: pessoa.restricaoAlimentar ?? "",
+    observacao: pessoa.observacao ?? "",
+    papeis: pessoa.papeis.join(","),
+    precisa_transporte: pessoa.precisaTransporte ? "1" : "",
+    precisa_hospedagem: pessoa.precisaHospedagem ? "1" : "",
+  };
+  // no erro, o que foi digitado volta como padrão (o React limpa o formulário depois da action)
+  const v = estado.erro && estado.campos ? { ...salvo, ...estado.campos } : salvo;
+  const papeis = v.papeis.split(",");
   return (
     <div className="flex flex-col gap-3">
-      <form action={acao} className="flex flex-col gap-3">
+      <form action={acao} key={JSON.stringify(v)} className="flex flex-col gap-3">
         {estado.erro && <Aviso>{estado.erro}</Aviso>}
         {estado.ok && <Aviso tipo="ok">{estado.ok}</Aviso>}
         <input type="hidden" name="id" value={pessoa.id} />
         <div className="grid gap-3 sm:grid-cols-[1fr_11rem]">
           <Campo rotulo="Nome">
-            <Entrada name="nome" required maxLength={120} defaultValue={pessoa.nome} />
+            <Entrada name="nome" required maxLength={120} defaultValue={v.nome} />
           </Campo>
           <Campo rotulo="Confirmação">
-            <Selecao name="confirmacao" defaultValue={pessoa.confirmacao}>
+            <Selecao name="confirmacao" defaultValue={v.confirmacao}>
               {Object.entries(CONFIRMACOES).map(([v, { rotulo }]) => (
                 <option key={v} value={v}>
                   {rotulo}
@@ -130,28 +149,28 @@ export function FormPessoa({ pessoa, sozinha }: { pessoa: Pessoa; sozinha: boole
         </div>
         <div className="grid grid-cols-[1fr_6rem] gap-3">
           <Campo rotulo="Faixa">
-            <Selecao name="faixa" defaultValue={pessoa.faixa}>
+            <Selecao name="faixa" defaultValue={v.faixa}>
               <OpcoesFaixa />
             </Selecao>
           </Campo>
           <Campo rotulo="Idade">
-            <Entrada name="idade" type="number" min={0} max={120} inputMode="numeric" defaultValue={pessoa.idade ?? ""} />
+            <Entrada name="idade" type="number" min={0} max={120} inputMode="numeric" defaultValue={v.idade} />
           </Campo>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <Campo rotulo="Telefone (opcional)">
-            <Entrada name="telefone" type="tel" maxLength={40} defaultValue={pessoa.telefone ?? ""} />
+            <Entrada name="telefone" type="tel" maxLength={40} defaultValue={v.telefone} />
           </Campo>
           <Campo rotulo="E-mail (opcional)">
-            <Entrada name="email" type="email" maxLength={254} defaultValue={pessoa.email ?? ""} />
+            <Entrada name="email" type="email" maxLength={254} defaultValue={v.email} />
           </Campo>
         </div>
         <fieldset className="flex flex-col gap-1.5 text-sm">
           <legend className="mb-1.5 font-medium">Papel na cerimônia</legend>
           <div className="flex flex-wrap gap-x-4 gap-y-2">
-            {Object.entries(PAPEIS).map(([v, { rotulo }]) => (
-              <label key={v} className="flex items-center gap-2">
-                <input type="checkbox" name="papeis" value={v} defaultChecked={pessoa.papeis.includes(v as keyof typeof PAPEIS)} className="size-4 accent-tinta" />
+            {Object.entries(PAPEIS).map(([valor, { rotulo }]) => (
+              <label key={valor} className="flex items-center gap-2">
+                <input type="checkbox" name="papeis" value={valor} defaultChecked={papeis.includes(valor)} className="size-4 accent-tinta" />
                 {rotulo}
               </label>
             ))}
@@ -162,20 +181,20 @@ export function FormPessoa({ pessoa, sozinha }: { pessoa: Pessoa; sozinha: boole
           <legend className="mb-1.5 font-medium">Precisa de</legend>
           <div className="flex flex-wrap gap-x-4 gap-y-2">
             <label className="flex items-center gap-2">
-              <input type="checkbox" name="precisa_transporte" value="1" defaultChecked={pessoa.precisaTransporte} className="size-4 accent-tinta" />
+              <input type="checkbox" name="precisa_transporte" value="1" defaultChecked={v.precisa_transporte === "1"} className="size-4 accent-tinta" />
               Transporte
             </label>
             <label className="flex items-center gap-2">
-              <input type="checkbox" name="precisa_hospedagem" value="1" defaultChecked={pessoa.precisaHospedagem} className="size-4 accent-tinta" />
+              <input type="checkbox" name="precisa_hospedagem" value="1" defaultChecked={v.precisa_hospedagem === "1"} className="size-4 accent-tinta" />
               Hospedagem
             </label>
           </div>
         </fieldset>
         <Campo rotulo="Restrição alimentar (opcional)" dica="Alergias, vegetariano, sem glúten… vai para o buffet.">
-          <Entrada name="restricao_alimentar" maxLength={500} defaultValue={pessoa.restricaoAlimentar ?? ""} />
+          <Entrada name="restricao_alimentar" maxLength={500} defaultValue={v.restricao_alimentar} />
         </Campo>
         <Campo rotulo="Observação (opcional)">
-          <AreaTexto name="observacao" maxLength={2000} rows={2} defaultValue={pessoa.observacao ?? ""} />
+          <AreaTexto name="observacao" maxLength={2000} rows={2} defaultValue={v.observacao} />
         </Campo>
         <div>
           <BotaoEnviar variante="secundario">Salvar</BotaoEnviar>
@@ -198,7 +217,7 @@ function ExcluirPessoa({ pessoa, sozinha }: { pessoa: Pessoa; sozinha: boolean }
     );
   }
   return (
-    <form action={excluirPessoa} className="flex flex-wrap items-center gap-2" role="alert">
+    <FormAcao acao={excluirPessoa} className="flex flex-wrap items-center gap-2" role="alert">
       <input type="hidden" name="id" value={pessoa.id} />
       <input type="hidden" name="convite_id" value={pessoa.conviteId} />
       <span className="text-sm">
@@ -210,7 +229,7 @@ function ExcluirPessoa({ pessoa, sozinha }: { pessoa: Pessoa; sozinha: boolean }
       <Botao type="button" variante="fantasma" onClick={() => setConfirmando(false)}>
         Cancelar
       </Botao>
-    </form>
+    </FormAcao>
   );
 }
 
@@ -250,7 +269,7 @@ export function ExcluirConvite({ convite }: { convite: ConviteFamilia }) {
   }
   const n = convite.pessoas.length;
   return (
-    <form action={excluirConvite} className="flex flex-wrap items-center gap-2" role="alert">
+    <FormAcao acao={excluirConvite} className="flex flex-wrap items-center gap-2" role="alert">
       <input type="hidden" name="id" value={convite.id} />
       <span className="text-sm">
         Excluir “{convite.nome}”{n > 1 ? ` e as ${n} pessoas dele` : ""}? Isso não tem volta.
@@ -261,6 +280,6 @@ export function ExcluirConvite({ convite }: { convite: ConviteFamilia }) {
       <Botao type="button" variante="fantasma" onClick={() => setConfirmando(false)}>
         Cancelar
       </Botao>
-    </form>
+    </FormAcao>
   );
 }

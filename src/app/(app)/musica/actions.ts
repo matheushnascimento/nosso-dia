@@ -3,7 +3,7 @@
 import { sql } from "kysely";
 import { refresh } from "next/cache";
 import { consultar, requireEvento } from "@/lib/dal";
-import { mensagemDeErro, type EstadoForm } from "@/lib/erros";
+import { mensagemDeErro, type EstadoForm, falha, type ResultadoAcao } from "@/lib/erros";
 import { texto } from "@/lib/formato";
 import { ehMomento } from "@/lib/musica";
 
@@ -59,20 +59,22 @@ export async function adicionarMusica(_: EstadoForm, fd: FormData): Promise<Esta
   return { ok: `“${campos.titulo}” adicionada.`, campos: { momento: campos.momento } };
 }
 
-export async function excluirMusica(fd: FormData) {
+export async function excluirMusica(fd: FormData): Promise<ResultadoAcao> {
   const ctx = await requireEvento();
   try {
     await consultar(ctx, (trx) =>
       trx.deleteFrom("musicas").where("id", "=", texto(fd, "id")).where("evento_id", "=", ctx.evento.id).execute(),
     );
   } catch (e) {
-    console.error("[nosso-dia] excluirMusica:", e);
+    return falha("excluirMusica", e);
   }
   refresh();
+  return {};
 }
 
+
 /** Troca de lugar com a vizinha de cima ou de baixo, dentro do mesmo momento. */
-export async function moverMusica(fd: FormData) {
+export async function moverMusica(fd: FormData): Promise<ResultadoAcao> {
   const ctx = await requireEvento();
   const id = texto(fd, "id");
   const paraCima = texto(fd, "direcao") === "cima";
@@ -104,7 +106,9 @@ export async function moverMusica(fd: FormData) {
                  where m.id = v.id and m.evento_id = ${ctx.evento.id}`.execute(trx);
     });
   } catch (e) {
-    console.error("[nosso-dia] moverMusica:", e);
+    return falha("moverMusica", e);
   }
   refresh();
+  return {};
 }
+
