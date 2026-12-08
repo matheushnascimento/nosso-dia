@@ -23,6 +23,9 @@ export function ItemTarefa({
   hoje,
   subitens = [],
   compacto = false,
+  editando = false,
+  hrefEditar,
+  hrefFechar,
 }: {
   tarefa: Tarefa;
   membros: Membro[];
@@ -30,6 +33,10 @@ export function ItemTarefa({
   /** Itens da tarefa (só usados fora do modo compacto). */
   subitens?: Subitem[];
   compacto?: boolean;
+  /** Edição aberta: o formulário só é renderizado para a tarefa que está sendo editada (?editar=<id>). */
+  editando?: boolean;
+  hrefEditar?: string;
+  hrefFechar?: string;
 }) {
   const concluida = t.status === "concluida";
   const prazo = rotuloPrazo(t, hoje);
@@ -39,17 +46,15 @@ export function ItemTarefa({
   const itensCompletos = t.subitensTotal > 0 && t.subitensFeitos === t.subitensTotal;
 
   return (
-    <li className="group py-3">
+    <li id={`tarefa-${t.id}`} className="group scroll-mt-24 py-3">
       <div className="flex items-start gap-3">
         <form action={alternarTarefa}>
           <input type="hidden" name="id" value={t.id} />
           <input type="hidden" name="concluir" value={concluida ? "0" : "1"} />
           <button
             aria-label={concluida ? `Desmarcar “${t.titulo}”` : `Concluir “${t.titulo}”`}
-            className={cx(
-              "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border transition",
-              concluida ? "border-salvia bg-salvia text-white" : "border-tinta/30 hover:border-salvia hover:bg-salvia-claro",
-            )}
+            data-feito={concluida ? "1" : undefined}
+            className="marca-tarefa"
           >
             {concluida && (
               <svg viewBox="0 0 16 16" className="size-3" aria-hidden>
@@ -98,27 +103,34 @@ export function ItemTarefa({
           )}
         </div>
 
-        {!compacto && (
-          <details className="relative">
-            <summary className="cursor-pointer rounded-full px-2 py-1 text-sm text-tinta-suave hover:bg-linha/50 hover:text-tinta">
-              Editar
-            </summary>
-            <div className="absolute right-0 z-10 mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-linha bg-cartao p-4 shadow-lg">
-              <FormEditarTarefa tarefa={t} membros={membros} />
-              {t.subitensTotal === 0 && (
-                <div className="mt-3 border-t border-linha pt-3">
-                  <p className="text-sm font-medium">Itens da tarefa</p>
-                  <ListaSubitens tarefaId={t.id} subitens={[]} />
-                </div>
-              )}
-              <form action={excluirTarefa} className="mt-3 border-t border-linha pt-3">
-                <input type="hidden" name="id" value={t.id} />
-                <button className="text-sm text-alerta hover:underline">Excluir tarefa</button>
-              </form>
-            </div>
-          </details>
+        {!compacto && hrefEditar && hrefFechar && (
+          <Link
+            href={editando ? hrefFechar : hrefEditar}
+            scroll={false}
+            aria-expanded={editando}
+            className={cx(
+              "shrink-0 rounded-full px-2 py-1 text-sm hover:bg-linha/50 hover:text-tinta",
+              editando ? "bg-linha/60 text-tinta" : "text-tinta-suave",
+            )}
+          >
+            {editando ? "Fechar" : "Editar"}
+          </Link>
         )}
       </div>
+
+      {editando && (
+        <div className="mt-3 rounded-2xl border border-linha bg-cartao p-4 sm:ml-8">
+          <FormEditarTarefa tarefa={t} membros={membros} />
+          <div className="mt-3 border-t border-linha pt-3">
+            <p className="text-sm font-medium">Itens da tarefa</p>
+            <ListaSubitens tarefaId={t.id} subitens={subitens} podeAdicionar />
+          </div>
+          <form action={excluirTarefa} className="mt-3 border-t border-linha pt-3">
+            <input type="hidden" name="id" value={t.id} />
+            <button className="text-sm text-alerta hover:underline">Excluir tarefa</button>
+          </form>
+        </div>
+      )}
     </li>
   );
 }

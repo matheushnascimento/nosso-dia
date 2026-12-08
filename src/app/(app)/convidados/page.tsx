@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { BotaoImprimir } from "@/components/botao-imprimir";
 import { BotaoLink, Cartao, Entrada, Esqueleto, Selecao, Selo, Titulo, cx } from "@/components/ui";
 import {
   CONFIRMACOES,
@@ -10,12 +9,8 @@ import {
   PAPEIS,
   PRECISA,
   contar,
-  descreverFiltro,
-  ehConfirmacao,
-  ehFaixa,
-  ehLado,
-  ehPapel,
-  ehPrecisa,
+  filtroParaQuery,
+  lerFiltro,
   filtrar,
   gruposEmUso,
   gruposParaSugerir,
@@ -29,7 +24,6 @@ import {
 } from "@/lib/convidados";
 import { listarConvites } from "@/lib/convidados-dados";
 import { getMembros, requireEvento } from "@/lib/dal";
-import { dataPorExtenso, hojeSP } from "@/lib/datas";
 import { pluralizar } from "@/lib/formato";
 import { definirConfirmacao } from "./actions";
 import { FormNovoConvite } from "./form-convidados";
@@ -43,7 +37,6 @@ export default function PaginaConvidados({ searchParams }: PageProps<"/convidado
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <Titulo>Convidados</Titulo>
           <div className="flex flex-wrap gap-2">
-            <BotaoImprimir>Imprimir lista</BotaoImprimir>
             <BotaoLink href="/convidados/cortejo" variante="secundario">
               Cortejo
             </BotaoLink>
@@ -67,26 +60,6 @@ export default function PaginaConvidados({ searchParams }: PageProps<"/convidado
   );
 }
 
-function primeiro(v: string | string[] | undefined): string {
-  return (Array.isArray(v) ? v[0] : v)?.trim() ?? "";
-}
-
-function lerFiltro(sp: Record<string, string | string[] | undefined>): Filtro {
-  const lado = primeiro(sp.lado);
-  const faixa = primeiro(sp.faixa);
-  const confirmacao = primeiro(sp.confirmacao);
-  const papel = primeiro(sp.papel);
-  const precisa = primeiro(sp.precisa);
-  return {
-    precisa: ehPrecisa(precisa) ? precisa : undefined,
-    papel: ehPapel(papel) ? papel : undefined,
-    lado: ehLado(lado) ? lado : undefined,
-    faixa: ehFaixa(faixa) ? faixa : undefined,
-    confirmacao: ehConfirmacao(confirmacao) ? confirmacao : undefined,
-    grupo: primeiro(sp.grupo).slice(0, 60) || undefined,
-    busca: primeiro(sp.q).slice(0, 120) || undefined,
-  };
-}
 
 async function Conteudo({ searchParams }: { searchParams: PageProps<"/convidados">["searchParams"] }) {
   const ctx = await requireEvento();
@@ -99,7 +72,6 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/convidados
 
   return (
     <>
-      <ListaImpressa nome={ctx.evento.nome_exibicao} convites={visiveis} lados={lados} filtro={descreverFiltro(filtro, lados)} />
       <div className="grid gap-6 print:hidden lg:grid-cols-[1fr_20rem]">
         <div className="flex min-w-0 flex-col gap-4">
           <Contadores total={total} estimados={ctx.evento.convidados_estimados} />
@@ -158,94 +130,6 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/convidados
   );
 }
 
-/**
- * Versão impressa para conferência à mão: o que os filtros mostram, por convite, com um quadradinho para marcar,
- * contato e observações. Só aparece no papel (o resto da página é print:hidden).
- */
-function ListaImpressa({
-  nome,
-  convites,
-  lados,
-  filtro,
-}: {
-  nome: string;
-  convites: ConviteFamilia[];
-  lados: Record<Lado, string>;
-  filtro: string;
-}) {
-  const c = contar(convites);
-  let n = 0;
-  return (
-    <article className="hidden text-[11px] leading-snug print:block">
-      <p className="text-[10px] uppercase tracking-[0.2em]">Lista de convidados</p>
-      <h1 className="font-serif text-2xl">{nome}</h1>
-      <p className="mt-1">
-        Impressa em {dataPorExtenso(hojeSP())}
-        {filtro && ` · Filtros: ${filtro}`}
-      </p>
-      <p className="mt-1">
-        {pluralizar(c.pessoas, "pessoa", "pessoas")} em {pluralizar(c.convites, "convite", "convites")} ·{" "}
-        {c.confirmados} confirmados · {c.pendentes} pendentes · {c.recusados} {c.recusados === 1 ? "não vai" : "não vão"} · {c.criancas + c.bebes} crianças e
-        bebês
-      </p>
-      {convites.length === 0 ? (
-        <p className="mt-4">Ninguém nesta lista.</p>
-      ) : (
-        <table className="mt-4 w-full border-collapse text-left">
-          <thead>
-            <tr className="border-b border-black">
-              <th className="w-5 py-1" aria-label="Conferido" />
-              <th className="w-6 py-1 pr-2 text-right font-normal">#</th>
-              <th className="py-1 pr-2 font-normal">Nome</th>
-              <th className="py-1 pr-2 font-normal">Faixa</th>
-              <th className="py-1 pr-2 font-normal">Confirmação</th>
-              <th className="py-1 pr-2 font-normal">Telefone</th>
-              <th className="py-1 font-normal">Observações</th>
-            </tr>
-          </thead>
-          {convites.map((cv) => (
-            <tbody key={cv.id} className="break-inside-avoid">
-              <tr>
-                <td colSpan={7} className="pt-2.5 pb-0.5 font-semibold">
-                  {cv.nome}
-                  <span className="font-normal">
-                    {" "}
-                    · {lados[cv.lado]}
-                    {cv.grupo && ` · ${cv.grupo}`}
-                  </span>
-                </td>
-              </tr>
-              {cv.pessoas.map((p) => {
-                n++;
-                const obs = [
-                  ...p.papeis.map((papel) => PAPEIS[papel].rotulo.toLowerCase()),
-                  p.restricaoAlimentar && `restrição: ${p.restricaoAlimentar}`,
-                  p.precisaTransporte && "transporte",
-                  p.precisaHospedagem && "hospedagem",
-                  p.observacao,
-                ].filter(Boolean);
-                return (
-                  <tr key={p.id} className="border-b border-black/20 align-top">
-                    <td className="py-1">
-                      <span className="inline-block size-3 border border-black" />
-                    </td>
-                    <td className="py-1 pr-2 text-right tabular-nums">{n}</td>
-                    <td className="py-1 pr-2">{p.nome}</td>
-                    <td className="py-1 pr-2">{FAIXAS[p.faixa].curto}</td>
-                    <td className="py-1 pr-2">{CONFIRMACOES[p.confirmacao].rotulo}</td>
-                    <td className="py-1 pr-2 whitespace-nowrap">{p.telefone}</td>
-                    <td className="py-1">{obs.join(" · ")}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          ))}
-        </table>
-      )}
-      <p className="mt-6">Conferida por: ______________________________ em ____/____/______</p>
-    </article>
-  );
-}
 
 function Contadores({ total, estimados }: { total: ReturnType<typeof contar>; estimados: number | null }) {
   const itens = [
@@ -366,6 +250,12 @@ function Filtros({ filtro, lados, grupos }: { filtro: Filtro; lados: Record<Lado
             Limpar
           </Link>
         )}
+        <Link
+          href={`/convidados/imprimir${filtroParaQuery(filtro)}`}
+          className="ml-auto px-2 py-2.5 text-sm text-tinta-suave underline-offset-4 hover:text-tinta hover:underline"
+        >
+          Imprimir
+        </Link>
       </div>
     </form>
   );
@@ -421,7 +311,7 @@ function LinhaPessoa({ p }: { p: Pessoa }) {
           </Selo>
         )}
       </label>
-      <span className="flex shrink-0 overflow-hidden rounded-full border border-linha text-xs" role="group" aria-label={`Confirmação de ${p.nome}`}>
+      <span className="seg-grupo" role="group" aria-label={`Confirmação de ${p.nome}`}>
         {(Object.keys(CONFIRMACOES) as Confirmacao[]).map((s) => {
           const ativo = p.confirmacao === s;
           return (
@@ -430,16 +320,7 @@ function LinhaPessoa({ p }: { p: Pessoa }) {
               name="linha"
               value={`${p.id}:${s}`}
               aria-pressed={ativo}
-              className={cx(
-                "px-3 py-1.5 transition",
-                ativo
-                  ? s === "confirmado"
-                    ? "bg-salvia-claro text-salvia"
-                    : s === "recusado"
-                      ? "bg-alerta-claro text-alerta"
-                      : "bg-linha/60 text-tinta"
-                  : "text-tinta-suave hover:bg-linha/40",
-              )}
+              className={s === "confirmado" ? "seg seg-ok" : s === "recusado" ? "seg seg-nao" : "seg"}
             >
               {CONFIRMACOES[s].rotulo}
             </button>

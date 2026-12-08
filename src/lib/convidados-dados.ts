@@ -104,3 +104,19 @@ export async function obterConvite(ctx: ContextoComEvento, id: string): Promise<
   const mapaPapeis = agruparPapeis(papeis);
   return convite ? { ...convite, pessoas: pessoas.map((p) => paraPessoa(p, mapaPapeis)) } : null;
 }
+
+/** Só os totais (Painel, Estilo): contados no banco, sem trazer a lista inteira. */
+export async function contarConvidados(ctx: ContextoComEvento): Promise<{ pessoas: number; confirmados: number; pendentes: number }> {
+  const r = await consultar(ctx, (trx) =>
+    trx
+      .selectFrom("pessoas")
+      .select((eb) => [
+        eb.fn.countAll<string>().as("pessoas"),
+        eb.fn.countAll<string>().filterWhere("confirmacao", "=", "confirmado").as("confirmados"),
+        eb.fn.countAll<string>().filterWhere("confirmacao", "=", "pendente").as("pendentes"),
+      ])
+      .where("evento_id", "=", ctx.evento.id)
+      .executeTakeFirstOrThrow(),
+  );
+  return { pessoas: Number(r.pessoas), confirmados: Number(r.confirmados), pendentes: Number(r.pendentes) };
+}

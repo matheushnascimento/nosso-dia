@@ -227,3 +227,39 @@ export function gruposEmUso(convites: ConviteFamilia[]): string[] {
   for (const c of convites) if (c.grupo && !vistos.has(normalizarNome(c.grupo))) vistos.set(normalizarNome(c.grupo), c.grupo);
   return [...vistos.values()].sort((a, b) => a.localeCompare(b, "pt-BR"));
 }
+
+// ----------------------------------------------------------------------------- filtros na URL
+
+function primeiro(v: string | string[] | undefined): string {
+  return (Array.isArray(v) ? v[0] : v)?.trim() ?? "";
+}
+
+/** Filtros a partir da URL (?lado=&grupo=&faixa=&confirmacao=&papel=&precisa=&q=); valores desconhecidos são ignorados. */
+export function lerFiltro(sp: Record<string, string | string[] | undefined>): Filtro {
+  const lado = primeiro(sp.lado);
+  const faixa = primeiro(sp.faixa);
+  const confirmacao = primeiro(sp.confirmacao);
+  const papel = primeiro(sp.papel);
+  const precisa = primeiro(sp.precisa);
+  return {
+    precisa: ehPrecisa(precisa) ? precisa : undefined,
+    papel: ehPapel(papel) ? papel : undefined,
+    lado: ehLado(lado) ? lado : undefined,
+    faixa: ehFaixa(faixa) ? faixa : undefined,
+    confirmacao: ehConfirmacao(confirmacao) ? confirmacao : undefined,
+    grupo: primeiro(sp.grupo).slice(0, 60) || undefined,
+    busca: primeiro(sp.q).slice(0, 120) || undefined,
+  };
+}
+
+/** O contrário de lerFiltro: "?confirmacao=pendente&q=ana" (ou "" sem filtro). */
+export function filtroParaQuery(f: Filtro): string {
+  const q = new URLSearchParams();
+  if (f.busca) q.set("q", f.busca);
+  for (const k of ["lado", "grupo", "faixa", "confirmacao", "papel", "precisa"] as const) {
+    const v = f[k];
+    if (v) q.set(k, v);
+  }
+  const s = q.toString();
+  return s ? `?${s}` : "";
+}

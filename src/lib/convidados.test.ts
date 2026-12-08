@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   contar,
+  filtroParaQuery,
+  lerFiltro,
   descreverFiltro,
   filtrar,
   gruposEmUso,
@@ -102,4 +104,12 @@ test("descreverFiltro para o cabeçalho da lista impressa", () => {
   const lados = { a: "Ana", b: "Bruno", ambos: "Dos dois" };
   assert.equal(descreverFiltro({}, lados), "");
   assert.equal(descreverFiltro({ lado: "b", confirmacao: "pendente", precisa: "hospedagem" }, lados), "De quem: Bruno · Pendente · Precisam de hospedagem");
+});
+
+test("filtros na URL: ida e volta, valores desconhecidos ignorados", () => {
+  const f = lerFiltro({ lado: "b", confirmacao: ["pendente", "x"], q: " ana ", faixa: "idoso", precisa: "hospedagem" });
+  assert.deepEqual(f, { lado: "b", confirmacao: "pendente", busca: "ana", faixa: undefined, precisa: "hospedagem", papel: undefined, grupo: undefined });
+  assert.equal(filtroParaQuery(f), "?q=ana&lado=b&confirmacao=pendente&precisa=hospedagem");
+  assert.deepEqual(lerFiltro(Object.fromEntries(new URLSearchParams(filtroParaQuery(f)))), f);
+  assert.equal(filtroParaQuery({}), "");
 });

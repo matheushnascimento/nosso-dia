@@ -139,6 +139,7 @@ src/
     (app)/votos/       votos de cada um: editor privado, salvamento automático, impressão
     (app)/convidados/  lista por convite, cadastro rápido, filtros, confirmação em lote, edição de cada pessoa;
                        importar/ traz uma planilha (CSV ou colada) com prévia antes de gravar;
+                       imprimir/ a lista para conferir à mão, com os filtros da tela;
                        cortejo/ traje por papel, situação de cada um e ordem de entrada para imprimir;
                        calculadora/ quantidades estimadas e ajustes (também na página dos fornecedores de espaço, buffet e bebidas)
     (app)/musica/      setlist por momento: adicionar, reordenar, imprimir para o DJ ou a banda

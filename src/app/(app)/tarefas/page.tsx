@@ -43,6 +43,17 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/tarefas">[
   const ctx = await requireEvento();
   const [todas, membros, sp] = await Promise.all([listarTarefas(ctx), getMembros(ctx), searchParams]);
   const filtros = lerFiltros(sp);
+  const editar = typeof sp.editar === "string" ? sp.editar : null;
+  // links de editar e fechar mantêm os filtros da lista
+  const hrefCom = (id: string | null) => {
+    const q = new URLSearchParams();
+    if (filtros.categoria) q.set("categoria", filtros.categoria);
+    if (filtros.responsavel) q.set("responsavel", filtros.responsavel);
+    if (filtros.status !== "todas") q.set("status", filtros.status);
+    if (id) q.set("editar", id);
+    const s = q.toString();
+    return s ? `/tarefas?${s}` : "/tarefas";
+  };
   const hoje = hojeSP();
   const subitens = await listarSubitens(
     ctx,
@@ -109,7 +120,16 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/tarefas">[
           const conteudo = (
             <ul className="divide-y divide-linha">
               {lista.map((t) => (
-                <ItemTarefa key={t.id} tarefa={t} membros={membros} hoje={hoje} subitens={subitens.get(t.id)} />
+                <ItemTarefa
+                  key={t.id}
+                  tarefa={t}
+                  membros={membros}
+                  hoje={hoje}
+                  subitens={subitens.get(t.id)}
+                  editando={editar === t.id}
+                  hrefEditar={hrefCom(t.id)}
+                  hrefFechar={hrefCom(null)}
+                />
               ))}
             </ul>
           );
@@ -124,7 +144,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/tarefas">[
           return (
             <Cartao key={g.id} className="py-4 sm:py-5">
               {g.id === "concluidas" && filtros.status !== "concluidas" ? (
-                <details>
+                <details open={lista.some((t) => t.id === editar)}>
                   <summary className="cursor-pointer">{cabecalho}</summary>
                   {conteudo}
                 </details>

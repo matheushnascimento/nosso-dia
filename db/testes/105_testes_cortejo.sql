@@ -68,3 +68,7 @@ select pg_temp.ok('...conferindo como superusuário: orientação e traje da Ana
 set role anon;
 select pg_temp.ok('anônimo não acessa as orientações', pg_temp.erro('select * from cortejo_orientacoes') = '42501');
 reset role;
+
+-- QA (#70): mudar ordem, traje ou nota não passa pela sincronização dos checklists de papel
+select pg_temp.ok('o trigger de papéis só dispara quando o papel muda',
+  (select pg_get_triggerdef(oid) like '%UPDATE OF papel, evento_id, pessoa_id%' from pg_trigger where tgname = 'pessoa_papeis_sincronizar'));

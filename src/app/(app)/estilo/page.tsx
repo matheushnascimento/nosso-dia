@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Cartao, Esqueleto, Titulo } from "@/components/ui";
-import { contar } from "@/lib/convidados";
-import { listarConvites } from "@/lib/convidados-dados";
+import { contarConvidados } from "@/lib/convidados-dados";
 import { requireEvento } from "@/lib/dal";
 import { carregarEstilo, listarReferencias, type Referencia } from "@/lib/estilo-dados";
 import { CATEGORIAS_FORNECEDOR, type CategoriaFornecedor } from "@/lib/rotulos";
@@ -31,13 +30,13 @@ export default function PaginaEstilo() {
 
 async function Conteudo() {
   const ctx = await requireEvento();
-  const [estilo, referencias, convites] = await Promise.all([
+  const [estilo, referencias, contagem] = await Promise.all([
     carregarEstilo(ctx),
     listarReferencias(ctx),
-    listarConvites(ctx),
+    contarConvidados(ctx),
   ]);
   // número real quando a lista já começou; senão, a estimativa
-  const naLista = contar(convites).pessoas;
+  const naLista = contagem.pessoas;
   const estimados = ctx.evento.convidados_estimados;
 
   const porCategoria = new Map<CategoriaFornecedor, Referencia[]>();
