@@ -51,6 +51,8 @@ const env = {
   NOSSO_DIA_E2E: "1",
   // segredo fixo e público: só assina as sessões deste banco descartável
   BETTER_AUTH_SECRET: "e2e-segredo-de-teste-nao-usar-em-producao",
+  // idem para a rota do cron (tests/e2e/lembretes.spec.ts)
+  CRON_SECRET: "e2e-cron-de-teste",
   // vazias de propósito: valem mais que o .env.local (nenhum e-mail sai; arquivos em .dados/arquivos)
   RESEND_API_KEY: "",
   EMAIL_REMETENTE: "",

@@ -155,6 +155,12 @@ export interface Fornecedores {
   valor_orcado_centavos: number | null;
 }
 
+export interface LembretesEnviados {
+  dia: string;
+  enviado_em: Generated<string>;
+  usuario_id: string;
+}
+
 export interface Membros {
   criado_em: Generated<string>;
   evento_id: string;
@@ -214,6 +220,7 @@ export interface Perfis {
   atualizado_em: Generated<string>;
   criado_em: Generated<string>;
   id: string;
+  lembretes_email: Generated<boolean>;
   nome: Generated<string>;
 }
 
@@ -370,6 +377,7 @@ export interface DB {
   evento_tags: EventoTags;
   eventos: Eventos;
   fornecedores: Fornecedores;
+  lembretes_enviados: LembretesEnviados;
   membros: Membros;
   musicas: Musicas;
   orcamento_categorias: OrcamentoCategorias;

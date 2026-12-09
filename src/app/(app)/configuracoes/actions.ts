@@ -158,6 +158,16 @@ export async function cancelarConvite(fd: FormData): Promise<ResultadoAcao> {
   return r;
 }
 
+/** Liga ou desliga os lembretes por e-mail de quem está logado (só os próprios). */
+export async function definirLembretes(fd: FormData): Promise<ResultadoAcao> {
+  const ctx = await requireEvento();
+  const ligar = texto(fd, "ligar") === "1";
+  const r = await tentar("definirLembretes", () =>
+    consultar(ctx, (trx) => trx.updateTable("perfis").set({ lembretes_email: ligar }).where("id", "=", ctx.userId).execute()),
+  );
+  refresh();
+  return r;
+}
 
 /**
  * Escolha de checklist num grupo (ex.: tipo de cerimônia).

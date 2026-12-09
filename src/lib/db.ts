@@ -3,7 +3,7 @@ import { Kysely, type Transaction } from "kysely";
 import { PostgresJSDialect } from "kysely-postgres-js";
 import postgres from "postgres";
 import type { DB } from "@/lib/db.types";
-import { comoUsuario, comoVisitante, type Identidade } from "@/lib/rls";
+import { comoSistema, comoUsuario, comoVisitante, type Identidade } from "@/lib/rls";
 
 /**
  * Conexões com o Postgres (Neon em produção, Docker no desenvolvimento).
@@ -80,4 +80,9 @@ export function noBanco<T>(quem: Identidade, fn: (trx: Trx) => Promise<T>): Prom
 /** Roda `fn` como visitante sem login (papel `anon`). */
 export function noBancoVisitante<T>(fn: (trx: Trx) => Promise<T>): Promise<T> {
   return comoVisitante(banco(), fn);
+}
+
+/** Roda `fn` como o sistema (cron), sem usuário. Ver `comoSistema` em rls.ts. */
+export function noBancoSistema<T>(fn: (trx: Trx) => Promise<T>): Promise<T> {
+  return comoSistema(banco(), fn);
 }
