@@ -8,6 +8,7 @@ import { consultar, requireEvento } from "@/lib/dal";
 import { mensagemDeErro, type EstadoForm, falha, type ResultadoAcao } from "@/lib/erros";
 import { obterFornecedor } from "@/lib/fornecedores";
 import { texto } from "@/lib/formato";
+import { ehUuid } from "@/lib/validacao";
 
 /**
  * Depois que o navegador enviou o arquivo (direto para a Blob, ou para a pasta local em desenvolvimento), registra
@@ -54,7 +55,7 @@ export async function registrarArquivo(dados: { fornecedorId: string; caminho: s
 export async function excluirArquivo(fd: FormData): Promise<ResultadoAcao> {
   const ctx = await requireEvento();
   const id = texto(fd, "id");
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return {};
+  if (!ehUuid(id)) return {};
   try {
     const apagado = await consultar(ctx, (trx) =>
       trx.deleteFrom("arquivos").where("id", "=", id).where("evento_id", "=", ctx.evento.id).returning("caminho").executeTakeFirst(),

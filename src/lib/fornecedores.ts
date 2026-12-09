@@ -3,6 +3,7 @@ import type { Selectable } from "kysely";
 import { consultar, type ContextoComEvento } from "@/lib/dal";
 import type { Fornecedores } from "@/lib/db.types";
 import { CATEGORIAS_FORNECEDOR, STATUS_FORNECEDOR, type CategoriaFornecedor, type StatusFornecedor } from "@/lib/rotulos";
+import { ehUuid } from "@/lib/validacao";
 
 export type Fornecedor = {
   id: string;
@@ -59,7 +60,7 @@ export async function listarFornecedores(ctx: ContextoComEvento): Promise<Fornec
 
 /** null se não existe ou não é do casamento (o RLS também esconde). */
 export async function obterFornecedor(ctx: ContextoComEvento, id: string): Promise<Fornecedor | null> {
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  if (!ehUuid(id)) return null;
   const linha = await consultar(ctx, (trx) =>
     trx
       .selectFrom("fornecedores")

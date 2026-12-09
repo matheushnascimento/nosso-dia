@@ -15,9 +15,10 @@ import {
 } from "@/lib/cortejo";
 import { carregarCortejo, type Orientacao } from "@/lib/cortejo-dados";
 import { requireEvento } from "@/lib/dal";
-import { alternarJunto, definirTraje, moverEntrada, salvarNota } from "./actions";
-import { BotaoImprimir, FormOrientacao } from "./form-cortejo";
+import { BotaoImprimir } from "@/components/botao-imprimir";
 import { FormAcao } from "@/components/form-acao";
+import { alternarJunto, definirTraje, moverEntrada, salvarNota } from "./actions";
+import { FormOrientacao } from "./form-cortejo";
 
 export const metadata: Metadata = { title: "Cortejo" };
 

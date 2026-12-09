@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { BotaoEnviar } from "@/components/botao-enviar";
-import { Aviso, Botao, Campo, Entrada, Selecao } from "@/components/ui";
+import { Aviso, Campo, Entrada, Selecao } from "@/components/ui";
 import { ESTADO_INICIAL } from "@/lib/erros";
 import { MOMENTOS } from "@/lib/musica";
 import { adicionarMusica } from "./actions";
@@ -36,13 +36,5 @@ export function FormMusica() {
         <BotaoEnviar pendente="Adicionando…">Adicionar</BotaoEnviar>
       </div>
     </form>
-  );
-}
-
-export function BotaoImprimir({ desabilitado }: { desabilitado: boolean }) {
-  return (
-    <Botao type="button" variante="secundario" onClick={() => window.print()} disabled={desabilitado}>
-      Imprimir a setlist
-    </Botao>
   );
 }

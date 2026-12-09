@@ -120,13 +120,15 @@ src/
     contrato-dados.ts  arquivos e revisão do contrato de um fornecedor
     armazenamento.ts   arquivos na Vercel Blob privada (ou em .dados/arquivos no desenvolvimento)
     arquivos-acesso.ts quem pode enviar para qual pasta (rotas de arquivo)
+    validacao.ts       ehUuid e lerLink, usados pelas actions (puro, com testes)
     datas.ts           datas em America/Sao_Paulo
     formato.ts         dinheiro em centavos, parse de formulários
     rotulos.ts         categorias, grupos, UFs
     erros.ts           mensagens de erro em português (mapeia os `hint` do banco)
     email.ts           e-mails via Resend (confirmação, nova senha, convite)
   conteudo/guias/      guias estáticos (/guias/<slug>), ligados a tarefas por `tarefa_modelos.guia`
-  components/          UI básica (ui.tsx), botão com estado de envio, campos de data
+  components/          UI básica (ui.tsx), botão com estado de envio, campos de data; FormAcao (ações de um clique
+                       com aviso de falha e botões travados), CartaoAdicionar, ConfirmarExclusao, BotaoImprimir
   app/
     page.tsx           landing (estática)
     (auth)/            entrar, cadastrar, recuperar-senha, nova-senha + actions
@@ -198,6 +200,8 @@ src/
   centavos como número, que é como a conexão do app devolve.
 
 ## Testes do banco sem Docker
+
+Os arquivos de teste mais novos começam com `\ir _ajudantes.sql`, que define `como`, `ok`, `erro` e `linhas`.
 
 ```bash
 npm run db:test   # ou: PGHOST=localhost PGUSER=postgres db/testes/rodar.sh

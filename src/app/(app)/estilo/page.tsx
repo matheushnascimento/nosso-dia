@@ -6,9 +6,9 @@ import { contarConvidados } from "@/lib/convidados-dados";
 import { requireEvento } from "@/lib/dal";
 import { carregarEstilo, listarReferencias, type Referencia } from "@/lib/estilo-dados";
 import { CATEGORIAS_FORNECEDOR, type CategoriaFornecedor } from "@/lib/rotulos";
+import { CartaoAdicionar } from "@/components/cartao-adicionar";
 import { FormEstilo } from "./form-estilo";
 import { ExcluirReferencia, FormReferencia } from "./referencias";
-import { CartaoAdicionar } from "@/components/cartao-adicionar";
 
 export const metadata: Metadata = { title: "Estilo e formato" };
 

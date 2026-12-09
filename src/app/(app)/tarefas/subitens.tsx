@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { cx } from "@/components/ui";
 import type { Subitem } from "@/lib/tarefas";
-import { adicionarSubitem, alternarSubitem, excluirSubitem } from "./actions";
 import { FormAcao } from "@/components/form-acao";
+import { adicionarSubitem, alternarSubitem, excluirSubitem } from "./actions";
 
 /** Lista de itens de uma tarefa. Server Component: tudo são forms (funciona sem JS). */
 export function ListaSubitens({

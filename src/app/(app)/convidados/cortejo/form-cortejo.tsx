@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { BotaoEnviar } from "@/components/botao-enviar";
-import { AreaTexto, Aviso, Botao, Campo, Entrada } from "@/components/ui";
+import { AreaTexto, Aviso, Campo, Entrada } from "@/components/ui";
 import type { PapelCortejo } from "@/lib/cortejo";
 import type { Orientacao } from "@/lib/cortejo-dados";
 import { ESTADO_INICIAL } from "@/lib/erros";
@@ -38,13 +38,5 @@ export function FormOrientacao({ papel, orientacao }: { papel: PapelCortejo; ori
         <BotaoEnviar variante="secundario">Salvar orientação</BotaoEnviar>
       </div>
     </form>
-  );
-}
-
-export function BotaoImprimir({ desabilitado }: { desabilitado: boolean }) {
-  return (
-    <Botao type="button" variante="secundario" onClick={() => window.print()} disabled={desabilitado}>
-      Imprimir
-    </Botao>
   );
 }

@@ -5,10 +5,10 @@ import type { Membro } from "@/lib/dal";
 import { dataCurta, diasEntre } from "@/lib/datas";
 import { rotuloCategoria } from "@/lib/rotulos";
 import type { Subitem, Tarefa } from "@/lib/tarefas";
+import { FormAcao } from "@/components/form-acao";
 import { alternarTarefa, excluirTarefa } from "./actions";
 import { FormEditarTarefa } from "./form-tarefa";
 import { ListaSubitens } from "./subitens";
-import { FormAcao } from "@/components/form-acao";
 
 function rotuloPrazo(t: Tarefa, hoje: string) {
   if (!t.prazo) return null;

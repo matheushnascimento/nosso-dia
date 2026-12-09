@@ -7,23 +7,11 @@ import { carregarCortejo } from "@/lib/cortejo-dados";
 import { consultar, requireEvento } from "@/lib/dal";
 import { mensagemDeErro, type EstadoForm, falha, type ResultadoAcao } from "@/lib/erros";
 import { texto } from "@/lib/formato";
+import { ehUuid, lerLink } from "@/lib/validacao";
 
 /** Toda action reautentica pela DAL, roda como o usuário (RLS valendo) e filtra por evento_id. */
 
-const UUID = /^[0-9a-f-]{36}$/i;
 
-function lerLink(bruto: string): string | null | { erro: string } {
-  if (!bruto) return null;
-  try {
-    const url = new URL(bruto);
-    if ((url.protocol === "https:" || url.protocol === "http:") && url.hostname.includes(".") && bruto.length <= 2000) {
-      return url.toString();
-    }
-  } catch {
-    // cai no erro abaixo
-  }
-  return { erro: "O link precisa começar com http:// ou https://" };
-}
 
 export async function salvarOrientacao(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
   const ctx = await requireEvento();
@@ -63,7 +51,7 @@ export async function salvarOrientacao(_: EstadoForm, fd: FormData): Promise<Est
 export async function definirTraje(fd: FormData): Promise<ResultadoAcao> {
   const ctx = await requireEvento();
   const [pessoaId, papel, situacao] = texto(fd, "linha").split(":");
-  if (!UUID.test(pessoaId ?? "") || !ehPapelCortejo(papel ?? "") || !ehSituacaoTraje(situacao ?? "")) return {};
+  if (!ehUuid(pessoaId ?? "") || !ehPapelCortejo(papel ?? "") || !ehSituacaoTraje(situacao ?? "")) return {};
   try {
     await consultar(ctx, (trx) =>
       trx
@@ -114,7 +102,7 @@ export async function alternarJunto(fd: FormData): Promise<ResultadoAcao> {
   const ctx = await requireEvento();
   const pessoaId = texto(fd, "pessoa");
   const papel = texto(fd, "papel");
-  if (!UUID.test(pessoaId) || !ehPapelCortejo(papel)) return {};
+  if (!ehUuid(pessoaId) || !ehPapelCortejo(papel)) return {};
   try {
     await consultar(ctx, (trx) =>
       trx
@@ -138,7 +126,7 @@ export async function salvarNota(fd: FormData): Promise<ResultadoAcao> {
   const pessoaId = texto(fd, "pessoa");
   const papel = texto(fd, "papel");
   const nota = texto(fd, "nota").replace(/\s+/g, " ").slice(0, 120);
-  if (!UUID.test(pessoaId) || !ehPapelCortejo(papel)) return {};
+  if (!ehUuid(pessoaId) || !ehPapelCortejo(papel)) return {};
   try {
     await consultar(ctx, (trx) =>
       trx

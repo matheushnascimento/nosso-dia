@@ -1,12 +1,12 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import { BotaoEnviar } from "@/components/botao-enviar";
-import { AreaTexto, Aviso, Botao, Campo, Entrada, Selecao } from "@/components/ui";
+import { ConfirmarExclusao } from "@/components/confirmar-exclusao";
+import { AreaTexto, Aviso, Campo, Entrada, Selecao } from "@/components/ui";
 import { CONFIRMACOES, FAIXAS, LADOS, PAPEIS, type ConviteFamilia, type Lado, type Pessoa } from "@/lib/convidados";
 import { ESTADO_INICIAL } from "@/lib/erros";
 import { adicionarPessoa, criarConvite, excluirConvite, excluirPessoa, salvarConvite, salvarPessoa } from "./actions";
-import { FormAcao } from "@/components/form-acao";
 
 function OpcoesLado({ rotulos }: { rotulos: Record<Lado, string> }) {
   return LADOS.map((l) => (
@@ -206,30 +206,16 @@ export function FormPessoa({ pessoa, sozinha }: { pessoa: Pessoa; sozinha: boole
 }
 
 function ExcluirPessoa({ pessoa, sozinha }: { pessoa: Pessoa; sozinha: boolean }) {
-  const [confirmando, setConfirmando] = useState(false);
-  if (!confirmando) {
-    return (
-      <div>
-        <Botao type="button" variante="perigo" className="px-3 py-1.5" onClick={() => setConfirmando(true)}>
-          Excluir {pessoa.nome}
-        </Botao>
-      </div>
-    );
-  }
   return (
-    <FormAcao acao={excluirPessoa} className="flex flex-wrap items-center gap-2" role="alert">
-      <input type="hidden" name="id" value={pessoa.id} />
-      <input type="hidden" name="convite_id" value={pessoa.conviteId} />
-      <span className="text-sm">
-        Excluir {pessoa.nome}?{sozinha && " É a única pessoa: o convite sai junto."}
-      </span>
-      <BotaoEnviar variante="perigo" pendente="Excluindo…">
-        Sim, excluir
-      </BotaoEnviar>
-      <Botao type="button" variante="fantasma" onClick={() => setConfirmando(false)}>
-        Cancelar
-      </Botao>
-    </FormAcao>
+    <div>
+      <ConfirmarExclusao
+        acao={excluirPessoa}
+        campos={{ id: pessoa.id, convite_id: pessoa.conviteId }}
+        rotulo={`Excluir ${pessoa.nome}`}
+        pergunta={`Excluir ${pessoa.nome}?${sozinha ? " É a única pessoa: o convite sai junto." : ""}`}
+        className="px-3 py-1.5"
+      />
+    </div>
   );
 }
 
@@ -259,27 +245,13 @@ export function FormAdicionarPessoa({ conviteId }: { conviteId: string }) {
 }
 
 export function ExcluirConvite({ convite }: { convite: ConviteFamilia }) {
-  const [confirmando, setConfirmando] = useState(false);
-  if (!confirmando) {
-    return (
-      <Botao type="button" variante="perigo" onClick={() => setConfirmando(true)}>
-        Excluir convite
-      </Botao>
-    );
-  }
   const n = convite.pessoas.length;
   return (
-    <FormAcao acao={excluirConvite} className="flex flex-wrap items-center gap-2" role="alert">
-      <input type="hidden" name="id" value={convite.id} />
-      <span className="text-sm">
-        Excluir “{convite.nome}”{n > 1 ? ` e as ${n} pessoas dele` : ""}? Isso não tem volta.
-      </span>
-      <BotaoEnviar variante="perigo" pendente="Excluindo…">
-        Sim, excluir
-      </BotaoEnviar>
-      <Botao type="button" variante="fantasma" onClick={() => setConfirmando(false)}>
-        Cancelar
-      </Botao>
-    </FormAcao>
+    <ConfirmarExclusao
+      acao={excluirConvite}
+      campos={{ id: convite.id }}
+      rotulo="Excluir convite"
+      pergunta={`Excluir “${convite.nome}”${n > 1 ? ` e as ${n} pessoas dele` : ""}? Isso não tem volta.`}
+    />
   );
 }
