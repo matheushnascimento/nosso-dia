@@ -1,4 +1,5 @@
 import "server-only";
+import { emTesteE2E } from "@/lib/env";
 
 /**
  * E-mails do app via Resend (https://resend.com): confirmação de cadastro, nova senha e convite.
@@ -16,7 +17,7 @@ export async function enviarEmail(email: Email): Promise<boolean> {
   const remetente = process.env.EMAIL_REMETENTE;
 
   if (!chave || !remetente) {
-    if (process.env.NODE_ENV !== "production") {
+    if (process.env.NODE_ENV !== "production" || emTesteE2E()) {
       console.info(
         `\n[nosso-dia] E-mail (sem Resend configurado, só no terminal)\n` +
           `  Para: ${email.para}\n  Assunto: ${email.assunto}\n  Link: ${email.botao.link}\n`,

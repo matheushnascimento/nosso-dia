@@ -3,7 +3,7 @@ import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
 import { dialetoAuth } from "@/lib/db";
 import { enviarEmail } from "@/lib/email";
-import { SITE_URL } from "@/lib/env";
+import { SITE_URL, emTesteE2E } from "@/lib/env";
 
 /**
  * Login com Better Auth (e-mail e senha), guardado no mesmo Postgres do app.
@@ -64,7 +64,7 @@ function criar() {
 
     // Limite de tentativas guardado no banco: na Vercel cada função tem a própria memória.
     rateLimit: {
-      enabled: process.env.NODE_ENV === "production",
+      enabled: process.env.NODE_ENV === "production" && !emTesteE2E(),
       storage: "database",
       modelName: "ba_rate_limit",
     },

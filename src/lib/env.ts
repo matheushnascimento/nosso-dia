@@ -25,6 +25,21 @@ export function motivoEmConstrucao(): string | null {
   return null;
 }
 
+/**
+ * Servidor dos testes de ponta a ponta (`npm run test:e2e`): um build de produção rodando na própria máquina.
+ * Ali ficam desligados o limite de tentativas do login, o envio de e-mail (o link vai para o terminal) e a
+ * exigência da Vercel Blob (os arquivos vão para .dados/arquivos).
+ * Só vale com NOSSO_DIA_E2E=1 **e** o app em localhost: no ar, mesmo com a variável, nada muda.
+ */
+export function emTesteE2E(): boolean {
+  if (process.env.NOSSO_DIA_E2E !== "1") return false;
+  try {
+    return ["localhost", "127.0.0.1"].includes(new URL(SITE_URL).hostname);
+  } catch {
+    return false;
+  }
+}
+
 /** URL pública do app, usada em links de e-mail (confirmação, recuperação, convite). */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(
   /\/$/,

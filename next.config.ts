@@ -9,6 +9,9 @@ const devOrigins = (process.env.DEV_ORIGINS ?? "")
   .filter(Boolean);
 
 const nextConfig: NextConfig = {
+  // Os testes de ponta a ponta (npm run test:e2e) sobem um segundo `next dev` com NEXT_DIST_DIR=.next-e2e,
+  // para não disputar a pasta (e a trava) com o `npm run dev` que estiver aberto.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   allowedDevOrigins: devOrigins,
   cacheComponents: true,
   // Sem partialPrefetching: com ele, cada página renderizava duas vezes por requisição (uma para embutir o

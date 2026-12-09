@@ -2,6 +2,7 @@ import "server-only";
 import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { del, get, head } from "@vercel/blob";
+import { emTesteE2E } from "@/lib/env";
 
 /**
  * Onde os arquivos ficam:
@@ -13,7 +14,7 @@ export type Modo = "blob" | "local";
 
 export function modoArmazenamento(): Modo | null {
   if (process.env.BLOB_READ_WRITE_TOKEN) return "blob";
-  return process.env.NODE_ENV === "production" ? null : "local";
+  return process.env.NODE_ENV === "production" && !emTesteE2E() ? null : "local";
 }
 
 const PASTA_LOCAL = path.join(process.cwd(), ".dados", "arquivos");
