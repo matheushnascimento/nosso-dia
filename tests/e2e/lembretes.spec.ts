@@ -23,8 +23,9 @@ test("lembretes: a rota processa quem tem algo vencendo; cada um pode desligar o
   expect(r.status()).toBe(200);
   const resultado = await r.json();
   expect(resultado.pessoas).toBeGreaterThanOrEqual(1);
-  // sem Resend nos testes o e-mail não sai: conta como falha e o dia fica livre para tentar de novo
-  expect(resultado.falhas).toBeGreaterThanOrEqual(1);
+  // sem Resend nos testes o e-mail só vai para o terminal; o dia fica livre para tentar de novo
+  expect(resultado.soNoTerminal).toBeGreaterThanOrEqual(1);
+  expect(resultado.falhas).toBe(0);
   expect(await sql`select 1 from lembretes_enviados where usuario_id = ${usuario}`).toHaveLength(0);
 
   // desligar em Configurações
