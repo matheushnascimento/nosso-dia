@@ -218,15 +218,18 @@ Como funciona (`scripts/e2e.mjs` e `playwright.config.ts`):
 
 - **Banco limpo a cada execução.** Recria `nosso_dia_e2e` no mesmo Postgres do `DATABASE_URL` (ou usa
   `E2E_DATABASE_URL`) e aplica as migrations. Só roda em banco local. O banco do `npm run dev` não é tocado.
-- **Servidor próprio.** Sobe um `next dev` na porta 3100, com a pasta `.next-e2e`, para não disputar com o
-  `npm run dev` aberto. Usa um `BETTER_AUTH_SECRET` fixo de teste e nenhum e-mail sai (Resend desligado).
-- **Aquecimento.** Antes dos testes, `tests/e2e/aquecimento.setup.ts` abre cada página uma vez, em série, para o
-  `next dev` compilar tudo. Numa máquina lenta, a primeira execução leva alguns minutos (a compilação fica em
-  cache na `.next-e2e` e as seguintes são mais rápidas). Os testes rodam com um processo por par de núcleos, no
-  máximo dois; para forçar um só: `npm run test:e2e -- --workers=1`.
+- **Build de produção, não `next dev`.** Gera o build na pasta `.next-e2e` (o `.next` do `npm run dev` fica
+  intacto) e sobe com `next start` na porta 3100. É bem mais rápido e leve: o dev compila cada página no primeiro
+  acesso e, numa máquina modesta, os testes estouravam o tempo. Para repetir sem gerar o build de novo (sem ter
+  mudado o código): `E2E_REUSAR_BUILD=1 npm run test:e2e -- tarefas`.
+- **Modo de teste** (`NOSSO_DIA_E2E=1`, ver `emTesteE2E` em `src/lib/env.ts`): no servidor dos testes ficam
+  desligados o limite de tentativas do login, o envio de e-mail e a exigência da Vercel Blob (arquivos em
+  `.dados/arquivos`). Só vale com o app em `localhost`; no ar, a variável não muda nada. O `BETTER_AUTH_SECRET`
+  é fixo e público, e Resend e Blob ficam vazios de propósito (valem mais que o `.env.local`).
+- **Um ou dois processos**: um por par de núcleos, no máximo dois. Para forçar um só:
+  `npm run test:e2e -- --workers=1`.
 - **Cada teste cria o próprio casal** (`tests/e2e/apoio.ts`), então os testes são independentes e rodam em
   paralelo. A confirmação do e-mail é feita direto no banco, no lugar do link.
-- Os arquivos anexados nos testes vão para `.dados/arquivos`, como no desenvolvimento.
 - Ao escrever testes, procure só elementos visíveis (`visivel(page, ...)`): o Next mantém a página anterior
   montada e escondida, e um seletor solto pode achar o formulário dela.
 

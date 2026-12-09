@@ -12,11 +12,11 @@ if (!banco) throw new Error("Rode os testes com `npm run test:e2e` (define E2E_D
 
 export default defineConfig({
   testDir: "tests/e2e",
-  // folga para máquinas mais lentas; a compilação do `next dev` fica no projeto "aquecimento"
-  timeout: 120_000,
-  expect: { timeout: 30_000 },
+  // folga para máquinas mais modestas
+  timeout: 90_000,
+  expect: { timeout: 20_000 },
   fullyParallel: true,
-  // um por par de núcleos, no máximo 2: o `next dev` também precisa da máquina
+  // um por par de núcleos, no máximo 2: o servidor do app também precisa da máquina
   workers: process.env.CI ? 1 : Math.max(1, Math.min(2, Math.floor(availableParallelism() / 2))),
   retries: process.env.CI ? 1 : 0,
   forbidOnly: !!process.env.CI,
@@ -29,36 +29,21 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   projects: [
-    // abre cada página uma vez antes dos testes, para o `next dev` compilar tudo (tests/e2e/aquecimento.setup.ts)
-    { name: "aquecimento", testMatch: /aquecimento\.setup\.ts/ },
     {
       name: "computador",
-      dependencies: ["aquecimento"],
       use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 900 } },
       testIgnore: /celular\.spec\.ts/,
     },
-    { name: "celular", use: { ...devices["Pixel 7"] }, testMatch: /celular\.spec\.ts/, dependencies: ["aquecimento"] },
+    { name: "celular", use: { ...devices["Pixel 7"] }, testMatch: /celular\.spec\.ts/ },
   ],
   webServer: {
-    command: `npx next dev --port ${PORTA}`,
+    // o build já foi gerado pelo scripts/e2e.mjs, que também define o ambiente (banco de teste, modo de teste)
+    command: `npx next start --port ${PORTA}`,
     url: `${URL_APP}/entrar`,
-    timeout: 180_000,
+    timeout: 120_000,
     // sempre um servidor novo, apontando para o banco recém-criado
     reuseExistingServer: false,
     stdout: "ignore",
     stderr: "pipe",
-    env: {
-      DATABASE_URL: banco,
-      NEXT_DIST_DIR: ".next-e2e",
-      NEXT_PUBLIC_SITE_URL: URL_APP,
-      // segredo fixo e público: só assina as sessões deste banco descartável
-      BETTER_AUTH_SECRET: "e2e-segredo-de-teste-nao-usar-em-producao",
-      // sem e-mail de verdade e com arquivos em .dados/arquivos, como no desenvolvimento
-      RESEND_API_KEY: "",
-      EMAIL_REMETENTE: "",
-      BLOB_READ_WRITE_TOKEN: "",
-      EM_CONSTRUCAO: "",
-      DEV_ORIGINS: "",
-    },
   },
 });
