@@ -220,6 +220,10 @@ Como funciona (`scripts/e2e.mjs` e `playwright.config.ts`):
   `E2E_DATABASE_URL`) e aplica as migrations. Só roda em banco local. O banco do `npm run dev` não é tocado.
 - **Servidor próprio.** Sobe um `next dev` na porta 3100, com a pasta `.next-e2e`, para não disputar com o
   `npm run dev` aberto. Usa um `BETTER_AUTH_SECRET` fixo de teste e nenhum e-mail sai (Resend desligado).
+- **Aquecimento.** Antes dos testes, `tests/e2e/aquecimento.setup.ts` abre cada página uma vez, em série, para o
+  `next dev` compilar tudo. Numa máquina lenta, a primeira execução leva alguns minutos (a compilação fica em
+  cache na `.next-e2e` e as seguintes são mais rápidas). Os testes rodam com um processo por par de núcleos, no
+  máximo dois; para forçar um só: `npm run test:e2e -- --workers=1`.
 - **Cada teste cria o próprio casal** (`tests/e2e/apoio.ts`), então os testes são independentes e rodam em
   paralelo. A confirmação do e-mail é feita direto no banco, no lugar do link.
 - Os arquivos anexados nos testes vão para `.dados/arquivos`, como no desenvolvimento.

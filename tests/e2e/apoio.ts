@@ -38,7 +38,7 @@ export async function entrar(page: Page, email: string, senha = SENHA) {
 
 /** Os quatro passos do onboarding, com data definida. Termina no painel. */
 export async function fazerOnboarding(page: Page, { parceiro = "Bruno", data = umAnoDepois(), convidados = "120", cidade = "" } = {}) {
-  await expect(page).toHaveURL(/\/onboarding/);
+  await expect(page).toHaveURL(/\/onboarding/, { timeout: 60_000 });
   await page.getByLabel("Nome do seu amor").fill(parceiro);
   await page.getByRole("button", { name: "Continuar" }).click();
   await page.locator("input[name=data]").fill(data);
@@ -51,7 +51,7 @@ export async function fazerOnboarding(page: Page, { parceiro = "Bruno", data = u
   }
   await page.getByLabel("Convidados (estimativa)").fill(convidados);
   await page.getByRole("button", { name: "Criar nosso casamento" }).click();
-  await expect(page).toHaveURL(/\/painel/, { timeout: 30_000 });
+  await expect(page).toHaveURL(/\/painel/, { timeout: 60_000 });
 }
 
 export function umAnoDepois() {

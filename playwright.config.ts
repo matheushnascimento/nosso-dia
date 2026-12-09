@@ -1,3 +1,4 @@
+import { availableParallelism } from "node:os";
 import { defineConfig, devices } from "@playwright/test";
 
 /**
@@ -11,11 +12,12 @@ if (!banco) throw new Error("Rode os testes com `npm run test:e2e` (define E2E_D
 
 export default defineConfig({
   testDir: "tests/e2e",
-  // o `next dev` compila cada página no primeiro acesso
-  timeout: 60_000,
-  expect: { timeout: 10_000 },
+  // folga para máquinas mais lentas; a compilação do `next dev` fica no projeto "aquecimento"
+  timeout: 120_000,
+  expect: { timeout: 30_000 },
   fullyParallel: true,
-  workers: process.env.CI ? 1 : 2,
+  // um por par de núcleos, no máximo 2: o `next dev` também precisa da máquina
+  workers: process.env.CI ? 1 : Math.max(1, Math.min(2, Math.floor(availableParallelism() / 2))),
   retries: process.env.CI ? 1 : 0,
   forbidOnly: !!process.env.CI,
   reporter: [["list"], ["html", { open: "never" }]],
@@ -27,12 +29,15 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   projects: [
+    // abre cada página uma vez antes dos testes, para o `next dev` compilar tudo (tests/e2e/aquecimento.setup.ts)
+    { name: "aquecimento", testMatch: /aquecimento\.setup\.ts/ },
     {
       name: "computador",
+      dependencies: ["aquecimento"],
       use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 900 } },
       testIgnore: /celular\.spec\.ts/,
     },
-    { name: "celular", use: { ...devices["Pixel 7"] }, testMatch: /celular\.spec\.ts/ },
+    { name: "celular", use: { ...devices["Pixel 7"] }, testMatch: /celular\.spec\.ts/, dependencies: ["aquecimento"] },
   ],
   webServer: {
     command: `npx next dev --port ${PORTA}`,

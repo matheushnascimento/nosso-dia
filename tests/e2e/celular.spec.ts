@@ -32,7 +32,7 @@ test("adicionar convite pelo celular", async ({ page, casal }) => {
 test("páginas principais sem rolagem lateral", async ({ page, casal: _ }) => {
   for (const url of ["/painel", "/tarefas", "/convidados", "/convidados/calculadora", "/convidados/cortejo", "/convidados/importar", "/fornecedores", "/orcamento", "/estilo", "/musica", "/votos", "/configuracoes"]) {
     await page.goto(url);
-    await page.waitForLoadState("networkidle");
+    await expect(visivel(page, "main").first(), url).toBeVisible();
     const largura = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(largura, `${url} rola para o lado`).toBeLessThanOrEqual(0);
   }
