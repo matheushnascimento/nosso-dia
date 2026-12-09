@@ -58,12 +58,15 @@ try {
     const id = (await sql<{ id: string }>`select criar_evento('A & X', 'indefinida') as id`.execute(trx)).rows[0].id;
     await sql`select salvar_votos(${id}::uuid, 'segredo de A', true)`.execute(trx);
     await sql`insert into convites_parceiro (evento_id, email, convidado_por) values (${id}::uuid, 'x@teste-rls.dev', ${A.userId}::uuid)`.execute(trx);
+    const f = (await sql<{ id: string }>`insert into fornecedores (evento_id, categoria, nome, status, valor_contratado_centavos)
+      values (${id}::uuid, 'buffet', 'Buffet A', 'contratado', 100000) returning id`.execute(trx)).rows[0].id;
+    await sql`insert into parcelas (evento_id, fornecedor_id, numero, valor_centavos, vencimento) values (${id}::uuid, ${f}::uuid, 1, 100000, '2030-01-10')`.execute(trx);
     return id;
   });
   ok("A cria o casamento e vê as próprias tarefas", Boolean(evento) && (await contar(A, "tarefas")) > 0);
 
   // B: leitura
-  for (const t of ["eventos", "membros", "tarefas", "tarefas_com_prazo", "tarefa_subitens", "evento_pacotes", "votos", "convites_parceiro"]) {
+  for (const t of ["eventos", "membros", "tarefas", "tarefas_com_prazo", "tarefa_subitens", "evento_pacotes", "votos", "convites_parceiro", "fornecedores", "parcelas"]) {
     ok(`B não lê ${t} de A`, (await contar(B, t)) === 0);
   }
   ok("B lê só o próprio perfil", (await contar(B, "perfis")) === 1);
@@ -73,6 +76,8 @@ try {
     eventos: (await sql`update eventos set nome_exibicao = 'invadido' where id = ${evento}::uuid`.execute(trx)).numAffectedRows,
     tarefas: (await sql`update tarefas set status = 'concluida' where evento_id = ${evento}::uuid`.execute(trx)).numAffectedRows,
     apagou: (await sql`delete from tarefas where evento_id = ${evento}::uuid`.execute(trx)).numAffectedRows,
+    pagou: (await sql`update parcelas set paga_em = '2030-01-01' where evento_id = ${evento}::uuid`.execute(trx)).numAffectedRows,
+    apagouParcelas: (await sql`delete from parcelas where evento_id = ${evento}::uuid`.execute(trx)).numAffectedRows,
   }));
   const linhas = Object.values(alterou).map(Number);
   ok("B não altera nem apaga nada de A", linhas.every((n) => n === 0), JSON.stringify(linhas));

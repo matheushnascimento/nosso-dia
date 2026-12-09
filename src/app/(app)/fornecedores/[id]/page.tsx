@@ -17,6 +17,12 @@ import { modoArmazenamento } from "@/lib/armazenamento";
 import { TIPOS_ARQUIVO, formatarTamanho, itensDoContrato, progressoRevisao } from "@/lib/contrato";
 import { carregarContrato } from "@/lib/contrato-dados";
 import { FormAcao } from "@/components/form-acao";
+import { ConfirmarExclusao } from "@/components/confirmar-exclusao";
+import { formatarBRL } from "@/lib/formato";
+import { SITUACAO_PARCELA, resumirParcelas, rotuloParcela, situacaoParcela } from "@/lib/parcelas";
+import { listarParcelas } from "@/lib/parcelas-dados";
+import { FormParcelas } from "../form-parcelas";
+import { alternarParcela, excluirParcelas } from "../parcelas-actions";
 import { alternarItemContrato, excluirArquivo } from "../arquivos-actions";
 import { EnviarArquivo } from "../arquivos";
 import { ExcluirFornecedor, FormFornecedor } from "../form-fornecedor";
@@ -100,10 +106,111 @@ async function Conteudo({
         </aside>
       </div>
 
+      <Suspense fallback={<Esqueleto className="h-48" />}>
+        <Pagamentos f={f} />
+      </Suspense>
+
       <Suspense fallback={<Esqueleto className="h-64" />}>
         <Contrato f={f} eventoId={ctx.evento.id} />
       </Suspense>
     </>
+  );
+}
+
+/** Parcelas do valor contratado: gerar o plano e marcar o que foi pago. Só para contratados (ou quem já tem parcelas). */
+async function Pagamentos({ f }: { f: Fornecedor }) {
+  const ctx = await requireEvento();
+  const parcelas = await listarParcelas(ctx, f.id);
+  if (f.status !== "contratado" && parcelas.length === 0) return null;
+  const hoje = hojeSP();
+  const r = resumirParcelas(parcelas, hoje);
+  const vezes = parcelas.filter((p) => p.numero > 0).length;
+  const total = f.valorContratado ?? 0;
+
+  return (
+    <Cartao id="pagamentos">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="font-serif text-xl">Pagamentos</p>
+        {parcelas.length > 0 && (
+          <span className="text-sm text-tinta-suave">
+            {formatarBRL(r.pago)} pago de {formatarBRL(r.total)}
+            {r.aPagar > 0 && <> · falta {formatarBRL(r.aPagar)}</>}
+          </span>
+        )}
+      </div>
+
+      {parcelas.length > 0 && (
+        <>
+          {total > 0 && r.total !== total && (
+            <div className="mt-3">
+              <Aviso tipo="info">
+                As parcelas somam {formatarBRL(r.total)}, mas o valor contratado é {formatarBRL(total)}. Refaçam o plano para
+                acertar.
+              </Aviso>
+            </div>
+          )}
+          <ul className="mt-3 divide-y divide-linha text-sm">
+            {parcelas.map((p) => {
+              const situacao = situacaoParcela(p, hoje);
+              const rotulo = rotuloParcela(p.numero, vezes);
+              return (
+                <li
+                  key={p.id}
+                  // celular: rótulo, valor e botão em cima; data e situação embaixo. Do sm para cima: uma linha só.
+                  className="grid grid-cols-[3.5rem_1fr_auto] items-center gap-x-3 gap-y-0.5 py-2 sm:grid-cols-[4rem_7.5rem_1fr_auto_auto] sm:gap-x-4"
+                >
+                  <span className="font-medium">{rotulo}</span>
+                  <span className={cx("tabular-nums", situacao === "paga" && "text-tinta-suave")}>{formatarBRL(p.valor)}</span>
+                  <span className="col-start-2 row-start-2 text-xs text-tinta-suave sm:col-start-auto sm:row-start-auto sm:text-sm">
+                    {p.pagaEm ? `paga em ${dataCurta(p.pagaEm, hoje)}` : `vence ${dataCurta(p.vencimento, hoje)}`}
+                  </span>
+                  <span className="col-start-3 row-start-2 justify-self-end sm:col-start-auto sm:row-start-auto">
+                    <Selo tom={SITUACAO_PARCELA[situacao].tom}>{SITUACAO_PARCELA[situacao].rotulo}</Selo>
+                  </span>
+                  <FormAcao acao={alternarParcela} className="col-start-3 row-start-1 justify-self-end sm:col-start-auto sm:row-start-auto">
+                    <input type="hidden" name="id" value={p.id} />
+                    <input type="hidden" name="pagar" value={p.pagaEm ? "0" : "1"} />
+                    <button
+                      aria-label={p.pagaEm ? `Desmarcar pagamento: ${rotulo}` : `Marcar como paga: ${rotulo}`}
+                      className="text-tinta-suave underline-offset-4 hover:text-tinta hover:underline"
+                    >
+                      {p.pagaEm ? "Desfazer" : "Paguei"}
+                    </button>
+                  </FormAcao>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+
+      {total === 0 ? (
+        <p className="mt-2 text-sm text-tinta-suave">Preencham o valor contratado acima para gerar as parcelas.</p>
+      ) : parcelas.length === 0 ? (
+        <div className="mt-3">
+          <p className="mb-3 text-sm text-tinta-suave">
+            Dividam os {formatarBRL(total)} contratados em entrada e parcelas para acompanhar os vencimentos.
+          </p>
+          <FormParcelas fornecedorId={f.id} total={total} hoje={hoje} refazer={false} />
+        </div>
+      ) : r.pagas === 0 ? (
+        <div className="mt-3 flex flex-col gap-3 border-t border-linha pt-3">
+          <details>
+            <summary className="cursor-pointer text-sm text-tinta-suave hover:text-tinta">Refazer o plano de parcelas</summary>
+            <div className="mt-3">
+              <FormParcelas fornecedorId={f.id} total={total} hoje={hoje} refazer />
+            </div>
+          </details>
+          <ConfirmarExclusao
+            acao={excluirParcelas}
+            campos={{ fornecedor: f.id }}
+            rotulo="Apagar parcelas"
+            pergunta="Apagar todas as parcelas deste fornecedor?"
+            className="self-start"
+          />
+        </div>
+      ) : null}
+    </Cartao>
   );
 }
 

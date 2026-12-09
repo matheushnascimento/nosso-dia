@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { BotaoEnviar } from "@/components/botao-enviar";
 import { ConfirmarExclusao } from "@/components/confirmar-exclusao";
-import { AreaTexto, Aviso, Campo, Entrada, Selecao } from "@/components/ui";
+import { AreaTexto, Aviso, Campo, Entrada, Selecao, ValorEmReais } from "@/components/ui";
 import { camposDa, nomeCampo, type CampoDef, type ValoresDetalhes } from "@/lib/campos-fornecedor";
 import { ESTADO_INICIAL } from "@/lib/erros";
 import { CATEGORIAS_FORNECEDOR, STATUS_FORNECEDOR, type CategoriaFornecedor } from "@/lib/rotulos";
@@ -198,15 +198,6 @@ function CampoDetalhe({ campo: c, valor }: { campo: CampoDef; valor: string | st
     <Campo rotulo={c.rotulo} dica={c.dica}>
       {entrada}
     </Campo>
-  );
-}
-
-function ValorEmReais(props: { name: string; defaultValue: string; required?: boolean }) {
-  return (
-    <div className="relative">
-      <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-sm text-tinta-suave">R$</span>
-      <Entrada inputMode="decimal" placeholder="0,00" className="pl-10" autoComplete="off" {...props} />
-    </div>
   );
 }
 

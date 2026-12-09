@@ -21,6 +21,11 @@ function paraUTC(iso: string): number {
   return Date.UTC(a, m - 1, d);
 }
 
+/** Soma (ou subtrai) dias a uma data YYYY-MM-DD. */
+export function somarDiasISO(iso: string, dias: number): string {
+  return new Date(paraUTC(iso) + dias * 86_400_000).toISOString().slice(0, 10);
+}
+
 /** Dias de `de` até `ate` (positivo se `ate` está no futuro). */
 export function diasEntre(de: string, ate: string): number {
   return Math.round((paraUTC(ate) - paraUTC(de)) / 86_400_000);
