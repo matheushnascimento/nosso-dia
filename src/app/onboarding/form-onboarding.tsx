@@ -107,8 +107,12 @@ export function FormOnboarding({ meuNome, hoje }: { meuNome: string; hoje: strin
       </section>
 
       <section data-passo={3} hidden={passo !== 3} className="flex flex-col gap-5">
-        <Campo rotulo="Convidados (estimativa)">
-          <div className="mb-2 flex flex-wrap gap-2">
+        {/* Sem <Campo> (um <label> em volta de tudo): o rótulo apontaria para o primeiro botão, não para o número. */}
+        <div className="flex flex-col gap-1.5 text-sm">
+          <span id="rotulo-convidados" className="font-medium">
+            Convidados (estimativa)
+          </span>
+          <div className="mb-0.5 flex flex-wrap gap-2" role="group" aria-label="Faixas de convidados">
             {FAIXAS_CONVIDADOS.map((f) => (
               <button
                 key={f.rotulo}
@@ -122,8 +126,17 @@ export function FormOnboarding({ meuNome, hoje }: { meuNome: string; hoje: strin
               </button>
             ))}
           </div>
-          <Entrada ref={convidadosRef} name="convidados" type="number" inputMode="numeric" min={1} max={5000} placeholder="Ex.: 120" />
-        </Campo>
+          <Entrada
+            ref={convidadosRef}
+            name="convidados"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={5000}
+            placeholder="Ex.: 120"
+            aria-labelledby="rotulo-convidados"
+          />
+        </div>
         <Campo rotulo="Orçamento total" dica="Opcional. Ex.: 45.000">
           <div className="relative">
             <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-tinta-suave">R$</span>

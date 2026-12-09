@@ -38,6 +38,7 @@ onboarding não respondem) e o login recusa o pedido por vir de uma origem desco
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Gera tipos de rota e roda `tsc` |
 | `npm test` | Testes unitários (`src/**/*.test.ts`, com `node:test`) |
+| `npm run test:e2e` | Testes de ponta a ponta no navegador (Playwright), com banco limpo. Ver abaixo |
 | `npm run db:start` / `db:stop` | Sobe / para o Postgres local (Docker) |
 | `npm run db:migrate` / `db:status` | Aplica as migrations pendentes / mostra a situação |
 | `npm run db:reset` | Apaga e recria o banco **local** com todas as migrations |
@@ -198,6 +199,32 @@ src/
   recusa rodar se uma já aplicada foi editada.
 - **Tipos gerados do banco** (`npm run db:types`): datas como `"YYYY-MM-DD"`, timestamps como texto ISO e
   centavos como número, que é como a conexão do app devolve.
+
+## Testes de ponta a ponta (Playwright)
+
+Os fluxos principais pelo navegador, em `tests/e2e`: cadastro e onboarding, tarefas, convidados, importação de
+planilha, calculadora, cortejo, fornecedores e contratos, e o celular (cartões de adicionar e rolagem lateral).
+
+```bash
+npx playwright install chromium   # só na primeira vez (baixa o navegador)
+npm run db:start                  # o Postgres local precisa estar de pé
+npm run test:e2e                  # todos
+npm run test:e2e -- convidados    # só os arquivos que casam com "convidados"
+npm run test:e2e -- --headed      # vendo o navegador; outras opções do `playwright test` também valem
+npx playwright show-report        # relatório da última execução (com trace dos que falharam)
+```
+
+Como funciona (`scripts/e2e.mjs` e `playwright.config.ts`):
+
+- **Banco limpo a cada execução.** Recria `nosso_dia_e2e` no mesmo Postgres do `DATABASE_URL` (ou usa
+  `E2E_DATABASE_URL`) e aplica as migrations. Só roda em banco local. O banco do `npm run dev` não é tocado.
+- **Servidor próprio.** Sobe um `next dev` na porta 3100, com a pasta `.next-e2e`, para não disputar com o
+  `npm run dev` aberto. Usa um `BETTER_AUTH_SECRET` fixo de teste e nenhum e-mail sai (Resend desligado).
+- **Cada teste cria o próprio casal** (`tests/e2e/apoio.ts`), então os testes são independentes e rodam em
+  paralelo. A confirmação do e-mail é feita direto no banco, no lugar do link.
+- Os arquivos anexados nos testes vão para `.dados/arquivos`, como no desenvolvimento.
+- Ao escrever testes, procure só elementos visíveis (`visivel(page, ...)`): o Next mantém a página anterior
+  montada e escondida, e um seletor solto pode achar o formulário dela.
 
 ## Testes do banco sem Docker
 
