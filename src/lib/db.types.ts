@@ -198,6 +198,18 @@ export interface Pacotes {
   tag: string | null;
 }
 
+export interface Parcelas {
+  criado_em: Generated<string>;
+  evento_id: string;
+  fornecedor_id: string;
+  id: Generated<string>;
+  numero: number;
+  paga_em: string | null;
+  paga_por: string | null;
+  valor_centavos: number;
+  vencimento: string;
+}
+
 export interface Perfis {
   atualizado_em: Generated<string>;
   criado_em: Generated<string>;
@@ -362,6 +374,7 @@ export interface DB {
   musicas: Musicas;
   orcamento_categorias: OrcamentoCategorias;
   pacotes: Pacotes;
+  parcelas: Parcelas;
   perfis: Perfis;
   pessoa_papeis: PessoaPapeis;
   pessoas: Pessoas;

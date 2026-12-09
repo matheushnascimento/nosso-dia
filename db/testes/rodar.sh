@@ -78,6 +78,7 @@ conferir "$("${PSQL[@]}" -d nd_teste_c -f "$DIR/105_testes_cortejo.sql" 2>&1)"
 conferir "$("${PSQL[@]}" -d nd_teste_c -f "$DIR/106_testes_lembrancinhas.sql" 2>&1)"
 conferir "$("${PSQL[@]}" -d nd_teste_c -f "$DIR/107_testes_servicos_extras.sql" 2>&1)"
 conferir "$("${PSQL[@]}" -d nd_teste_c -f "$DIR/108_testes_contratos.sql" 2>&1)"
+conferir "$("${PSQL[@]}" -d nd_teste_c -f "$DIR/109_testes_parcelas.sql" 2>&1)"
 
 echo
 if [ "$falhas" -gt 0 ]; then echo "❌ Falhas em $falhas rodada(s)."; exit 1; fi

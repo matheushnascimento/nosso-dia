@@ -98,6 +98,7 @@ export type LinhaForm = {
   planejado: number;
   prioridade: number | null;
   contratado: number;
+  pago: number;
   fornecedores: number;
 };
 
@@ -136,7 +137,8 @@ export function FormPlanejados({ linhas, total }: { linhas: LinhaForm[]; total: 
                 <p className={cx("text-sm", acima ? "text-alerta" : "text-tinta-suave")}>
                   {l.contratado > 0 ? (
                     <>
-                      {formatarBRL(l.contratado)} contratado ·{" "}
+                      {formatarBRL(l.contratado)} contratado
+                      {l.pago > 0 && <> ({formatarBRL(l.pago)} pago)</>} ·{" "}
                       {acima ? <strong className="font-medium">{formatarBRL(-restante)} acima do planejado</strong> : <>{formatarBRL(restante)} restante</>}
                     </>
                   ) : l.categoria === "reserva" ? (

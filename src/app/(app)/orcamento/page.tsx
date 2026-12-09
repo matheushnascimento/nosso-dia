@@ -44,7 +44,7 @@ async function Conteudo() {
     <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
       <div className="flex flex-col gap-6">
         <Cartao>
-          <dl className="grid grid-cols-3 gap-3">
+          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div>
               <dt className="text-sm text-tinta-suave">Total</dt>
               <dd className="mt-1 font-serif text-2xl sm:text-3xl">{formatarBRL(o.total, { semCentavos: true })}</dd>
@@ -52,6 +52,10 @@ async function Conteudo() {
             <div>
               <dt className="text-sm text-tinta-suave">Contratado</dt>
               <dd className="mt-1 font-serif text-2xl sm:text-3xl">{formatarBRL(o.contratado, { semCentavos: true })}</dd>
+            </div>
+            <div>
+              <dt className="text-sm text-tinta-suave">Pago</dt>
+              <dd className="mt-1 font-serif text-2xl sm:text-3xl">{formatarBRL(o.pago, { semCentavos: true })}</dd>
             </div>
             <div>
               <dt className="text-sm text-tinta-suave">Restante</dt>

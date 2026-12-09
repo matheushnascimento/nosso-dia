@@ -92,6 +92,16 @@ export function AreaTexto({ className, ...props }: ComponentProps<"textarea">) {
   return <textarea className={cx(classeInput, largura(className), "min-h-20", className)} {...props} />;
 }
 
+/** Campo de dinheiro com o "R$" na frente. O valor vai como texto ("3.500,00") e o servidor converte (parseBRL). */
+export function ValorEmReais(props: { name: string; defaultValue?: string; required?: boolean }) {
+  return (
+    <div className="relative">
+      <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-sm text-tinta-suave">R$</span>
+      <Entrada inputMode="decimal" placeholder="0,00" className="pl-10" autoComplete="off" {...props} />
+    </div>
+  );
+}
+
 export function Aviso({
   tipo = "erro",
   children,

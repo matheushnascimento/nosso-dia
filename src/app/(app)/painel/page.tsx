@@ -3,14 +3,16 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ItemTarefa } from "@/app/(app)/tarefas/item-tarefa";
 import { EscolhaPacote } from "@/components/escolha-pacote";
-import { BotaoLink, Cartao, Esqueleto, Subtitulo } from "@/components/ui";
+import { BotaoLink, Cartao, Esqueleto, Selo, Subtitulo } from "@/components/ui";
 import { getMembros, requireEvento } from "@/lib/dal";
-import { dataPorExtenso, diasEntre, hojeSP, horario, mesPorExtenso } from "@/lib/datas";
+import { dataCurta, dataPorExtenso, diasEntre, hojeSP, horario, mesPorExtenso } from "@/lib/datas";
 import { formatarBRL, pluralizar } from "@/lib/formato";
 import { contarConvidados } from "@/lib/convidados-dados";
 import { carregarEstilo } from "@/lib/estilo-dados";
 import { carregarOrcamento } from "@/lib/orcamento-dados";
 import { listarPacotes } from "@/lib/pacotes";
+import { SITUACAO_PARCELA, rotuloParcela, situacaoParcela } from "@/lib/parcelas";
+import { parcelasEmAberto, type ParcelaComFornecedor } from "@/lib/parcelas-dados";
 import { rotuloGrupoEscolha } from "@/lib/rotulos";
 import { listarTarefas } from "@/lib/tarefas";
 import { ROTULO_SITUACAO, statusVotos } from "@/lib/votos";
@@ -46,16 +48,17 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/painel">["
     listarPacotes(ctx),
     searchParams,
   ]);
-  const [votos, orcamento, estilo, convidados] = await Promise.all([
+  const hoje = hojeSP();
+  const [votos, orcamento, estilo, convidados, emAberto] = await Promise.all([
     statusVotos(ctx, membros),
     carregarOrcamento(ctx),
     carregarEstilo(ctx),
     contarConvidados(ctx),
+    parcelasEmAberto(ctx, hoje),
   ]);
   // Decisões pendentes que destravam checklists (ex.: tipo de cerimônia)
   const decisoes = pacotes.escolhas.filter((g) => !g.escolhido);
   const { evento } = ctx;
-  const hoje = hojeSP();
 
   const total = tarefas.length;
   const concluidas = tarefas.filter((t) => t.status === "concluida").length;
@@ -238,6 +241,8 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/painel">["
         </Cartao>
       ))}
 
+      {emAberto.length > 0 && <Pagamentos parcelas={emAberto} hoje={hoje} />}
+
       {!estilo.respondido && (
         <Cartao className="flex flex-wrap items-center justify-between gap-4 border-rose/40">
           <div>
@@ -271,5 +276,50 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/painel">["
         )}
       </Cartao>
     </div>
+  );
+}
+
+/** Parcelas atrasadas e as que vencem nos próximos 30 dias. */
+function Pagamentos({ parcelas, hoje }: { parcelas: ParcelaComFornecedor[]; hoje: string }) {
+  const atrasadas = parcelas.filter((p) => situacaoParcela(p, hoje) === "atrasada");
+  const mostrar = parcelas.slice(0, 6);
+  return (
+    <Cartao id="pagamentos" className={atrasadas.length ? "border-alerta/40" : undefined}>
+      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+        <Subtitulo>Pagamentos</Subtitulo>
+        <span className="text-sm text-tinta-suave">
+          {atrasadas.length > 0 && (
+            <span className="text-alerta">
+              {pluralizar(atrasadas.length, "atrasado", "atrasados")} · {formatarBRL(atrasadas.reduce((s, p) => s + p.valor, 0))}
+              {" · "}
+            </span>
+          )}
+          próximos 30 dias
+        </span>
+      </div>
+      <ul className="divide-y divide-linha text-sm">
+        {mostrar.map((p) => {
+          const situacao = situacaoParcela(p, hoje);
+          return (
+            <li key={p.id}>
+              <Link href={`/fornecedores/${p.fornecedorId}`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2 hover:text-rose-texto">
+                <span className="min-w-0">
+                  <span className="font-medium">{p.fornecedor}</span>{" "}
+                  <span className="text-tinta-suave">· {rotuloParcela(p.numero, p.vezes).toLowerCase()}</span>
+                </span>
+                <span className="flex items-center gap-3">
+                  <span className="tabular-nums">{formatarBRL(p.valor)}</span>
+                  <span className="w-16 text-right text-tinta-suave">{dataCurta(p.vencimento, hoje)}</span>
+                  <Selo tom={SITUACAO_PARCELA[situacao].tom}>{SITUACAO_PARCELA[situacao].rotulo}</Selo>
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+      {parcelas.length > mostrar.length && (
+        <p className="mt-2 text-sm text-tinta-suave">E mais {pluralizar(parcelas.length - mostrar.length, "parcela", "parcelas")}.</p>
+      )}
+    </Cartao>
   );
 }

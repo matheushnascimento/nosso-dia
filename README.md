@@ -119,6 +119,8 @@ src/
     orcamento-dados.ts planejado × contratado × restante por categoria
     contrato.ts        checklist de cláusulas por categoria, tipos e nomes de arquivo (puro, com testes)
     contrato-dados.ts  arquivos e revisão do contrato de um fornecedor
+    parcelas.ts        divisão em entrada + parcelas, vencimentos e situação (puro, com testes)
+    parcelas-dados.ts  parcelas do fornecedor, em aberto (painel) e pagas por categoria (orçamento)
     armazenamento.ts   arquivos na Vercel Blob privada (ou em .dados/arquivos no desenvolvimento)
     arquivos-acesso.ts quem pode enviar para qual pasta (rotas de arquivo)
     validacao.ts       ehUuid e lerLink, usados pelas actions (puro, com testes)
@@ -203,7 +205,7 @@ src/
 ## Testes de ponta a ponta (Playwright)
 
 Os fluxos principais pelo navegador, em `tests/e2e`: cadastro e onboarding, tarefas, convidados, importação de
-planilha, calculadora, cortejo, fornecedores e contratos, e o celular (cartões de adicionar e rolagem lateral).
+planilha, calculadora, cortejo, fornecedores e contratos, parcelas e pagamentos, e o celular (cartões de adicionar e rolagem lateral).
 
 ```bash
 npx playwright install chromium   # só na primeira vez (baixa o navegador)

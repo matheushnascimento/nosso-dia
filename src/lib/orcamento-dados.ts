@@ -7,6 +7,7 @@ import {
   type Prioridade,
   type Prioridades,
 } from "@/lib/orcamento";
+import { pagoPorCategoria } from "@/lib/parcelas-dados";
 
 export type LinhaOrcamento = {
   categoria: CategoriaOrcamento;
@@ -15,6 +16,8 @@ export type LinhaOrcamento = {
   prioridade: Prioridade | null;
   /** Soma dos fornecedores `contratado` da categoria. */
   contratado: number;
+  /** Soma das parcelas pagas dos fornecedores da categoria. */
+  pago: number;
   /** planejado − contratado (negativo = passou do planejado). */
   restante: number;
   fornecedores: number;
@@ -27,6 +30,8 @@ export type Orcamento = {
   linhas: LinhaOrcamento[];
   somaPlanejado: number;
   contratado: number;
+  /** Soma das parcelas pagas. */
+  pago: number;
   /** total − contratado (null sem total). */
   restante: number | null;
   prioridades: Prioridades;
@@ -36,7 +41,7 @@ export type Orcamento = {
 };
 
 export async function carregarOrcamento(ctx: ContextoComEvento): Promise<Orcamento> {
-  const { planejados, contratos } = await consultar(ctx, async (trx) => ({
+  const [{ planejados, contratos }, pagos] = await Promise.all([consultar(ctx, async (trx) => ({
     planejados: await trx
       .selectFrom("orcamento_categorias")
       .select(["categoria", "planejado_centavos", "prioridade"])
@@ -47,7 +52,7 @@ export async function carregarOrcamento(ctx: ContextoComEvento): Promise<Orcamen
       .select(["categoria", "status", "valor_contratado_centavos"])
       .where("evento_id", "=", ctx.evento.id)
       .execute(),
-  }));
+  })), pagoPorCategoria(ctx)]);
 
   const porCategoria = new Map(planejados.map((p) => [p.categoria, p]));
   const linhas: LinhaOrcamento[] = (Object.keys(CATEGORIAS_ORCAMENTO) as CategoriaOrcamento[]).map((categoria) => {
@@ -63,6 +68,7 @@ export async function carregarOrcamento(ctx: ContextoComEvento): Promise<Orcamen
       planejado,
       prioridade: (p?.prioridade ?? null) as Prioridade | null,
       contratado,
+      pago: pagos.get(categoria) ?? 0,
       restante: planejado - contratado,
       fornecedores: daCategoria.filter((f) => f.status !== "descartado").length,
     };
@@ -84,6 +90,7 @@ export async function carregarOrcamento(ctx: ContextoComEvento): Promise<Orcamen
     linhas,
     somaPlanejado: linhas.reduce((s, l) => s + l.planejado, 0),
     contratado,
+    pago: linhas.reduce((s, l) => s + l.pago, 0),
     restante: total === null ? null : total - contratado,
     prioridades,
     categoriasContratadas: relevantes.filter((l) => l.contratado > 0).length,
