@@ -63,8 +63,16 @@ Resend. Variáveis só no ambiente **Production**; os previews ficam sem banco e
 | `RESEND_API_KEY` | chave do Resend (**secreta**) |
 | `EMAIL_REMETENTE` | `Nosso Dia <nao-responda@...>`, num domínio verificado no Resend |
 | `BLOB_READ_WRITE_TOKEN` | criada ao ligar um store **privado** da Vercel Blob ao projeto (**secreta**) |
+| `CRON_SECRET` | `openssl rand -base64 32` (**secreta**). A Vercel manda no cabeçalho de cada execução do cron |
 
 Nenhuma chave secreta vai em `NEXT_PUBLIC_*`: essas são embutidas no JavaScript do navegador.
+
+**Lembretes por e-mail (cron).** O `vercel.json` agenda `/api/cron/lembretes` todo dia às 10h UTC (7h em Brasília;
+no plano Hobby a Vercel pode rodar em qualquer momento dessa hora). A rota só responde com o `CRON_SECRET` certo
+e manda, para cada membro com os lembretes ligados, um e-mail com parcelas vencidas ou que vencem em 7 dias e
+tarefas atrasadas dele ou sem responsável. Rodar de novo no mesmo dia não reenvia. Para testar à mão:
+`curl -H "Authorization: Bearer $CRON_SECRET" https://<site>/api/cron/lembretes` (em desenvolvimento, sem Resend,
+o conteúdo aparece no terminal).
 
 **Migrations no deploy de produção.** O `npm run build` começa por `node scripts/db.mjs deploy`, que só age no
 deploy de produção da Vercel (`VERCEL_ENV=production`): aplica as migrations pendentes pela conexão direta
@@ -121,6 +129,8 @@ src/
     contrato-dados.ts  arquivos e revisão do contrato de um fornecedor
     parcelas.ts        divisão em entrada + parcelas, vencimentos e situação (puro, com testes)
     parcelas-dados.ts  parcelas do fornecedor, em aberto (painel) e pagas por categoria (orçamento)
+    lembretes.ts       agrupa os lembretes do dia, monta o e-mail e envia uma vez por dia (puro, com testes)
+    lembretes-envio.ts busca e marca pelo banco (funções lembretes_do_dia / marcar_lembrete) e envia pela Resend
     armazenamento.ts   arquivos na Vercel Blob privada (ou em .dados/arquivos no desenvolvimento)
     arquivos-acesso.ts quem pode enviar para qual pasta (rotas de arquivo)
     validacao.ts       ehUuid e lerLink, usados pelas actions (puro, com testes)

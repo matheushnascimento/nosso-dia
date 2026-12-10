@@ -38,3 +38,18 @@ export function comoVisitante<DB, T>(db: Kysely<DB>, fn: (trx: Transaction<DB>) 
     return fn(trx);
   });
 }
+
+/**
+ * Tarefas do sistema, sem ninguém logado (hoje: o cron dos lembretes). Fica com o papel da conexão e sem
+ * identidade; o que pode ser feito assim está nas funções do banco que só esse papel executa
+ * (ex.: `lembretes_do_dia`, `marcar_lembrete`). Nunca use para atender uma requisição de usuário.
+ */
+export function comoSistema<DB, T>(db: Kysely<DB>, fn: (trx: Transaction<DB>) => Promise<T>): Promise<T> {
+  return db.transaction().execute(async (trx) => {
+    await sql`
+      select set_config('request.jwt.claim.sub', '', true),
+             set_config('request.jwt.claims', '', true)
+    `.execute(trx);
+    return fn(trx);
+  });
+}

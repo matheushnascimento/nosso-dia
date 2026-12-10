@@ -8,7 +8,7 @@ import { SITE_URL } from "@/lib/env";
 import { listarPacotes } from "@/lib/pacotes";
 import { rotuloGrupoEscolha } from "@/lib/rotulos";
 import { FormAcao } from "@/components/form-acao";
-import { cancelarConvite } from "./actions";
+import { cancelarConvite, definirLembretes } from "./actions";
 import { FormEvento } from "./form-evento";
 import { CopiarLink, FormConvidar, FormMeuNome } from "./forms-membros";
 
@@ -27,7 +27,12 @@ export default function Configuracoes() {
 
 async function Conteudo() {
   const ctx = await requireEvento();
-  const [membros, pacotes] = await Promise.all([getMembros(ctx), listarPacotes(ctx)]);
+  const [membros, pacotes, perfil] = await Promise.all([
+    getMembros(ctx),
+    listarPacotes(ctx),
+    consultar(ctx, (trx) => trx.selectFrom("perfis").select("lembretes_email").where("id", "=", ctx.userId).executeTakeFirst()),
+  ]);
+  const lembretes = perfil?.lembretes_email ?? true;
   const hoje = hojeSP();
 
   const convite =
@@ -115,6 +120,26 @@ async function Conteudo() {
           <Subtitulo className="mb-1">Seu perfil</Subtitulo>
           <p className="mb-4 text-sm text-tinta-suave">{ctx.email}</p>
           <FormMeuNome nome={ctx.nome} />
+        </Cartao>
+
+        <Cartao id="lembretes">
+          <Subtitulo className="mb-1">Lembretes por e-mail</Subtitulo>
+          <p className="mb-4 text-sm text-tinta-suave">
+            Um e-mail de manhã, só nos dias em que há pagamentos vencendo na semana (ou vencidos) e tarefas atrasadas suas ou
+            sem responsável. Vale só para você.
+          </p>
+          <FormAcao acao={definirLembretes}>
+            <input type="hidden" name="ligar" value={lembretes ? "0" : "1"} />
+            <button role="switch" aria-checked={lembretes} aria-label="Lembretes por e-mail" className="flex items-center gap-3 text-sm">
+              <span
+                aria-hidden
+                className={`relative h-6 w-11 rounded-full transition ${lembretes ? "bg-salvia" : "bg-linha"}`}
+              >
+                <span className={`absolute top-0.5 size-5 rounded-full bg-papel shadow transition-all ${lembretes ? "left-[1.375rem]" : "left-0.5"}`} />
+              </span>
+              {lembretes ? "Ligados" : "Desligados"}
+            </button>
+          </FormAcao>
         </Cartao>
       </div>
     </div>

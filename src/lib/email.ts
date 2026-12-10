@@ -10,7 +10,17 @@ import { emTesteE2E } from "@/lib/env";
  *  - em produção, o envio falha e o erro vai para o log.
  */
 
-type Email = { para: string; assunto: string; titulo: string; paragrafos: string[]; botao: { texto: string; link: string }; rodape?: string };
+export type SecaoEmail = { titulo: string; itens: string[] };
+export type Email = {
+  para: string;
+  assunto: string;
+  titulo: string;
+  paragrafos: string[];
+  /** Listas com título (ex.: lembretes: parcelas, tarefas). */
+  secoes?: SecaoEmail[];
+  botao: { texto: string; link: string };
+  rodape?: string;
+};
 
 export async function enviarEmail(email: Email): Promise<boolean> {
   const chave = process.env.RESEND_API_KEY;
@@ -20,7 +30,8 @@ export async function enviarEmail(email: Email): Promise<boolean> {
     if (process.env.NODE_ENV !== "production" || emTesteE2E()) {
       console.info(
         `\n[nosso-dia] E-mail (sem Resend configurado, só no terminal)\n` +
-          `  Para: ${email.para}\n  Assunto: ${email.assunto}\n  Link: ${email.botao.link}\n`,
+          `  Para: ${email.para}\n  Assunto: ${email.assunto}\n  Link: ${email.botao.link}\n` +
+          (email.secoes ?? []).map((sec) => `  ${sec.titulo}\n${sec.itens.map((i) => `    - ${i}`).join("\n")}\n`).join(""),
       );
       return false; // não saiu de verdade (o convite, por exemplo, mostra o link para copiar)
     }
@@ -37,7 +48,13 @@ export async function enviarEmail(email: Email): Promise<boolean> {
         to: [email.para],
         subject: email.assunto,
         html: html(email),
-        text: [email.titulo, ...email.paragrafos, `${email.botao.texto}: ${email.botao.link}`, email.rodape ?? ""].join("\n\n"),
+        text: [
+          email.titulo,
+          ...email.paragrafos,
+          ...(email.secoes ?? []).map((s) => [s.titulo, ...s.itens.map((i) => `- ${i}`)].join("\n")),
+          `${email.botao.texto}: ${email.botao.link}`,
+          email.rodape ?? "",
+        ].join("\n\n"),
       }),
     });
     if (!res.ok) console.error("[nosso-dia] Resend respondeu", res.status, await res.text().catch(() => ""));
@@ -48,11 +65,18 @@ export async function enviarEmail(email: Email): Promise<boolean> {
   }
 }
 
-function html({ titulo, paragrafos, botao, rodape }: Email): string {
+function html({ titulo, paragrafos, secoes = [], botao, rodape }: Email): string {
   return `
     <div style="font-family:Georgia,serif;max-width:480px;margin:auto;color:#2b2622">
       <h1 style="font-weight:normal">${escapar(titulo)}</h1>
       ${paragrafos.map((p) => `<p>${escapar(p)}</p>`).join("")}
+      ${secoes
+        .map(
+          (s) =>
+            `<h2 style="font-weight:normal;font-size:18px;margin:24px 0 8px">${escapar(s.titulo)}</h2>` +
+            `<ul style="padding-left:20px;margin:0">${s.itens.map((i) => `<li style="margin:4px 0">${escapar(i)}</li>`).join("")}</ul>`,
+        )
+        .join("")}
       <p><a href="${escapar(botao.link)}" style="display:inline-block;padding:12px 20px;background:#2b2622;color:#fff;text-decoration:none;border-radius:999px">${escapar(botao.texto)}</a></p>
       ${rodape ? `<p style="font-size:13px;color:#7a6f66">${escapar(rodape)}</p>` : ""}
     </div>`;
