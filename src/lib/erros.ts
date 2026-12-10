@@ -105,6 +105,7 @@ const FALHA_PADRAO: Record<string, string> = {
   alternarParcela: "Não foi possível marcar a parcela.",
   definirLembretes: "Não foi possível salvar a preferência de lembretes.",
   excluirParcelas: "Não foi possível apagar as parcelas.",
+  fecharComFornecedor: "Não foi possível fechar com este fornecedor.",
   definirConfirmacao: "Não foi possível salvar a confirmação.",
   excluirConvite: "Não foi possível excluir o convite.",
   excluirPessoa: "Não foi possível excluir a pessoa.",
