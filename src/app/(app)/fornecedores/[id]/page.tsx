@@ -73,6 +73,14 @@ async function Conteudo({
       </div>
 
       {sp.novo === "1" && <Aviso tipo="ok">Fornecedor cadastrado.</Aviso>}
+      {typeof sp.fechado === "string" && /^\d+$/.test(sp.fechado) && f.status === "contratado" && (
+        <Aviso tipo="ok">
+          Fechado com {f.nome}.
+          {Number(sp.fechado) > 0 &&
+            ` ${Number(sp.fechado) === 1 ? "O outro fornecedor da categoria foi marcado" : `Os outros ${sp.fechado} fornecedores da categoria foram marcados`} como descartado.`}{" "}
+          Agora dá para dividir o valor em parcelas, logo abaixo.
+        </Aviso>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
         <Cartao>
@@ -223,7 +231,7 @@ async function Contrato({ f, eventoId }: { f: Fornecedor; eventoId: string }) {
   const hoje = hojeSP();
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <Cartao>
+      <Cartao id="arquivos">
         <p className="font-serif text-xl">Contrato e arquivos</p>
         {arquivos.length === 0 ? (
           <p className="mt-2 text-sm text-tinta-suave">Nenhum arquivo ainda.</p>

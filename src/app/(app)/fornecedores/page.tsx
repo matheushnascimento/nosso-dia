@@ -95,12 +95,16 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/fornecedor
                 </li>
               ))}
             </ul>
-            <Link
-              href={`/fornecedores/novo?categoria=${categoria}`}
-              className="mt-1 inline-block text-sm text-tinta-suave underline-offset-4 hover:text-tinta hover:underline"
-            >
-              + Adicionar em {CATEGORIAS_FORNECEDOR[categoria]}
-            </Link>
+            <div className="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-sm text-tinta-suave">
+              <Link href={`/fornecedores/novo?categoria=${categoria}`} className="underline-offset-4 hover:text-tinta hover:underline">
+                + Adicionar em {CATEGORIAS_FORNECEDOR[categoria]}
+              </Link>
+              {lista.filter((f) => f.status !== "descartado").length >= 2 && (
+                <Link href={`/fornecedores/comparar?categoria=${categoria}`} className="underline-offset-4 hover:text-tinta hover:underline">
+                  Comparar propostas
+                </Link>
+              )}
+            </div>
           </Cartao>
         );
       })}

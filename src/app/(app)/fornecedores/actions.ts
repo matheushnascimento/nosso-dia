@@ -8,6 +8,7 @@ import { detalhesDigitados, lerDetalhes, type Detalhes, type ValoresDetalhes } f
 import { mensagemDeErro, type EstadoForm, falha, type ResultadoAcao } from "@/lib/erros";
 import { parseBRL, texto } from "@/lib/formato";
 import { ehCategoriaFornecedor, ehStatusFornecedor, type CategoriaFornecedor, type StatusFornecedor } from "@/lib/rotulos";
+import { ehUuid } from "@/lib/validacao";
 
 /**
  * Toda action reautentica pela DAL, roda como o usuário (RLS valendo) e filtra por evento_id.
@@ -186,4 +187,46 @@ export async function excluirFornecedor(fd: FormData): Promise<ResultadoAcao> {
     return falha("excluirFornecedor", e);
   }
   redirect("/fornecedores");
+}
+
+/**
+ * "Fechar com este" (#65): o escolhido vira contratado com o valor informado e os outros da categoria
+ * que ainda estavam em negociação passam a descartado, tudo numa transação. Quem já estava contratado
+ * fica como está (a regra é a de `aDescartar`, em src/lib/comparador.ts).
+ */
+export async function fecharComFornecedor(fd: FormData): Promise<ResultadoAcao> {
+  const ctx = await requireEvento();
+  const id = texto(fd, "id");
+  if (!ehUuid(id)) return { erro: "Fornecedor não encontrado." };
+  const v = valor(fd, "valor_contratado", "valor contratado");
+  if (v === null) return { erro: "Informe o valor contratado." };
+  if (typeof v === "object") return v;
+
+  let descartados: number;
+  try {
+    const r = await consultar(ctx, async (trx) => {
+      const escolhido = await trx
+        .updateTable("fornecedores")
+        .set({ status: "contratado", valor_contratado_centavos: v })
+        .where("id", "=", id)
+        .where("evento_id", "=", ctx.evento.id)
+        .returning("categoria")
+        .executeTakeFirst();
+      if (!escolhido) return null;
+      const outros = await trx
+        .updateTable("fornecedores")
+        .set({ status: "descartado" })
+        .where("evento_id", "=", ctx.evento.id)
+        .where("categoria", "=", escolhido.categoria)
+        .where("id", "!=", id)
+        .where("status", "not in", ["contratado", "descartado"])
+        .executeTakeFirst();
+      return Number(outros.numUpdatedRows);
+    });
+    if (r === null) return { erro: "Fornecedor não encontrado." };
+    descartados = r;
+  } catch (e) {
+    return falha("fecharComFornecedor", e);
+  }
+  redirect(`/fornecedores/${id}?fechado=${descartados}`);
 }
