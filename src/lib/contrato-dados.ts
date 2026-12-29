@@ -26,3 +26,23 @@ export async function carregarContrato(ctx: ContextoComEvento, fornecedorId: str
     marcados: marcados.map((m) => m.item),
   };
 }
+
+export type Proposta = Pick<Arquivo, "id" | "nome">;
+
+/** Propostas anexadas de vários fornecedores (para o comparador), da mais recente para a mais antiga. */
+export async function propostasDe(ctx: ContextoComEvento, fornecedores: string[]): Promise<Map<string, Proposta[]>> {
+  if (!fornecedores.length) return new Map();
+  const linhas = await consultar(ctx, (trx) =>
+    trx
+      .selectFrom("arquivos")
+      .select(["id", "nome", "fornecedor_id"])
+      .where("evento_id", "=", ctx.evento.id)
+      .where("fornecedor_id", "in", fornecedores)
+      .where("tipo", "=", "proposta")
+      .orderBy("criado_em", "desc")
+      .execute(),
+  );
+  const mapa = new Map<string, Proposta[]>();
+  for (const l of linhas) mapa.set(l.fornecedor_id, [...(mapa.get(l.fornecedor_id) ?? []), { id: l.id, nome: l.nome }]);
+  return mapa;
+}
