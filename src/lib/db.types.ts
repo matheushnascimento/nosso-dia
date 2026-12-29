@@ -106,6 +106,20 @@ export interface CortejoOrientacoes {
   tecido: string | null;
 }
 
+export interface CronogramaItens {
+  atualizado_em: Generated<string>;
+  criado_em: Generated<string>;
+  evento_id: string;
+  fornecedor_id: string | null;
+  horario: string;
+  id: Generated<string>;
+  local: string | null;
+  modelo: string | null;
+  notas: string | null;
+  responsavel: string | null;
+  titulo: string;
+}
+
 export interface EventoPacotes {
   ativado_em: Generated<string>;
   ativado_por: string | null;
@@ -373,6 +387,7 @@ export interface DB {
   convites_familia: ConvitesFamilia;
   convites_parceiro: ConvitesParceiro;
   cortejo_orientacoes: CortejoOrientacoes;
+  cronograma_itens: CronogramaItens;
   evento_pacotes: EventoPacotes;
   evento_tags: EventoTags;
   eventos: Eventos;
