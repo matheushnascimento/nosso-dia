@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/convidados", rotulo: "Convidados" },
   { href: "/orcamento", rotulo: "Orçamento" },
   { href: "/fornecedores", rotulo: "Fornecedores" },
+  { href: "/cronograma", rotulo: "Dia D" },
   { href: "/estilo", rotulo: "Estilo" },
   { href: "/musica", rotulo: "Música" },
   { href: "/votos", rotulo: "Votos" },

@@ -129,6 +129,8 @@ src/
     contrato-dados.ts  arquivos e revisão do contrato de um fornecedor
     parcelas.ts        divisão em entrada + parcelas, vencimentos e situação (puro, com testes)
     parcelas-dados.ts  parcelas do fornecedor, em aberto (painel) e pagas por categoria (orçamento)
+    cronograma.ts      cronograma do dia D: ordem (madrugada no fim), modelo inicial e validação (puro, com testes)
+    cronograma-dados.ts itens do cronograma do casamento
     lembretes.ts       agrupa os lembretes do dia, monta o e-mail e envia uma vez por dia (puro, com testes)
     lembretes-envio.ts busca e marca pelo banco (funções lembretes_do_dia / marcar_lembrete) e envia pela Resend
     armazenamento.ts   arquivos na Vercel Blob privada (ou em .dados/arquivos no desenvolvimento)
@@ -161,6 +163,7 @@ src/
     (app)/estilo/      questionário de estilo e formato (tags que ativam checklists) e referências
     (app)/orcamento/   total, distribuição por categoria, prioridades e alertas de estouro
     (app)/fornecedores/ lista por categoria, cadastro, detalhe com as tarefas da categoria
+    (app)/cronograma/  dia D hora a hora: modelo a partir dos horários, itens com local e responsável, impressão geral e por fornecedor
 ```
 
 ## Decisões que valem conhecer
